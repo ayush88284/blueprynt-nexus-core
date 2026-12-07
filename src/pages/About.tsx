@@ -1,320 +1,116 @@
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Linkedin, Twitter, Award, Target, Lightbulb, Users } from "lucide-react";
-import AnimatedBackground from "@/components/AnimatedBackground";
-import ayushImage from "@/assets/ayush-2.jpg";
-import vruttiImage from "@/assets/vrutti-2.png";
-import suryodayaImage from "@/assets/pandery-2.jpg";
+import { motion } from "framer-motion";
+import { Linkedin } from "lucide-react";
+import PageHero from "@/components/sections/PageHero";
+import CTASection from "@/components/sections/CTASection";
+import { StatsBand } from "@/components/sections/Results";
+import { Reveal, SectionHeading, Stagger, StaggerItem } from "@/components/motion/primitives";
+import { team } from "@/data/site";
+import { cn } from "@/lib/utils";
 
-const About = () => {
-  const team = [
-    {
-      name: "Ayush Singh",
-      role: "CEO & Founder",
-      bio: "Visionary leader with 8+ years in digital marketing. Ayush architects growth strategies that build lasting success.",
-      image: ayushImage,
-      linkedin: "https://www.linkedin.com/in/ayushsingh1214/",
-      twitter: "#",
-      achievements: ["Marketing Leader 2023", "Growth Expert"],
-    },
-    {
-      name: "Vrutti Gala",
-      role: "Head of Marketing",
-      bio: "Creative strategist who transforms brand visions into compelling narratives that resonate with audiences.",
-      image: vruttiImage,
-      linkedin: "https://www.linkedin.com/in/vrutti-g/",
-      twitter: "#",
-      achievements: ["Growth Hacker of the Year", "Campaign Excellence Award"],
-    },
-    {
-      name: "Suryodaya Pandey",
-      role: "CTO",
-      bio: "Technical mastermind who builds the infrastructure that powers our cutting-edge marketing solutions.",
-      image: suryodayaImage,
-      linkedin: "https://www.linkedin.com/in/suryodaya27/",
-      twitter: "#",
-      achievements: ["AI Innovation Award", "Tech Leader 2023"],
-    },
-  ];
+const milestones = [
+  { year: "2021", title: "Foundation", description: "BLUEPRYNT founded with a vision to revolutionise digital marketing architecture." },
+  { year: "2022", title: "First major win", description: "Achieved 300% ROAS for our first enterprise client, setting industry benchmarks." },
+  { year: "2023", title: "AI integration", description: "Launched proprietary AI agents, automating campaign optimisation at scale." },
+  { year: "2024", title: "Global expansion", description: "Expanded operations across 15+ countries, serving 500+ global brands." },
+];
 
-  const milestones = [
-    {
-      year: "2021",
-      title: "Foundation",
-      description: "BluePrynt founded with a vision to revolutionize digital marketing architecture.",
-      icon: Lightbulb,
-    },
-    {
-      year: "2022",
-      title: "First Major Win",
-      description: "Achieved 300% ROAS for our first enterprise client, setting industry benchmarks.",
-      icon: Target,
-    },
-    {
-      year: "2023",
-      title: "AI Integration",
-      description: "Launched proprietary AI agents, automating campaign optimization at scale.",
-      icon: Award,
-    },
-    {
-      year: "2024",
-      title: "Global Expansion",
-      description: "Expanded operations across 15+ countries, serving 500+ global brands.",
-      icon: Users,
-    },
-  ];
+const values = [
+  { title: "Precision engineering", description: "Every campaign is built with architectural precision, ensuring no detail is overlooked.", paint: "paint-navy" },
+  { title: "Innovation first", description: "We don't follow trends; we create them using cutting-edge technology and creative thinking.", paint: "paint-plum" },
+  { title: "Client partnership", description: "Your success is our BLUEPRYNT. We work as an extension of your team, not just a vendor.", paint: "paint-forest" },
+];
 
-  const values = [
-    {
-      title: "Precision Engineering",
-      description: "Every campaign is built with architectural precision, ensuring no detail is overlooked.",
-      icon: Target,
-    },
-    {
-      title: "Innovation First",
-      description: "We don't follow trends; we create them using cutting-edge technology and creative thinking.",
-      icon: Lightbulb,
-    },
-    {
-      title: "Client Partnership",
-      description: "Your success is our blueprint. We work as an extension of your team, not just a vendor.",
-      icon: Users,
-    },
-  ];
+const About = () => (
+  <main>
+    <PageHero
+      eyebrow="About BLUEPRYNT"
+      title="The architects *behind* *the* *growth.*"
+      description="Strategists, creators and engineers who believe marketing should be designed like a building: deliberate, measurable and made to last."
+    />
 
-  return (
-    <div className="min-h-screen pt-24 bg-background relative">
-      <AnimatedBackground />
-      
-      {/* Hero Section */}
-      <section className="py-16 bg-gradient-hero">
-        <div className="container mx-auto px-6 text-center">
-          <h1 className="font-poppins font-bold text-5xl md:text-6xl mb-6 text-foreground">
-            The Architects Behind BluePrynt
-          </h1>
-          <p className="font-inter text-xl text-muted-foreground max-w-3xl mx-auto">
-            We're not just marketers – we're digital architects building the future 
-            of brand experiences, one blueprint at a time.
-          </p>
-        </div>
-      </section>
+    <section className="theme-light py-20 md:py-28">
+      <div className="container mx-auto px-6">
+        <StatsBand light />
+      </div>
+    </section>
 
-      {/* Story Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-6">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="font-poppins font-bold text-3xl md:text-4xl mb-8 text-center text-foreground">
-              Our Story
-            </h2>
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div>
-                <p className="font-inter text-lg text-muted-foreground leading-relaxed mb-6">
-                  BluePrynt was born from a simple observation: most marketing agencies were building 
-                  campaigns like houses of cards – flashy but fragile. We believed brands deserved 
-                  structures built to last.
-                </p>
-                <p className="font-inter text-lg text-muted-foreground leading-relaxed mb-6">
-                  Founded by three friends who shared a passion for precision and innovation, we set out 
-                  to create marketing solutions with the rigor of architecture and the creativity of art.
-                </p>
-                <p className="font-inter text-lg text-muted-foreground leading-relaxed">
-                  Today, we've helped 500+ brands build digital foundations that don't just survive 
-                  market changes – they thrive in them.
-                </p>
-              </div>
-              <div className="relative">
-                <div className="bg-gradient-primary rounded-xl p-8 text-primary-foreground">
-                  <div className="grid grid-cols-2 gap-4 text-center">
-                    <div>
-                      <div className="font-poppins font-bold text-3xl">500+</div>
-                      <div className="font-inter text-sm opacity-90">Brands Transformed</div>
-                    </div>
-                    <div>
-                      <div className="font-poppins font-bold text-3xl">₹2B+</div>
-                      <div className="font-inter text-sm opacity-90">Revenue Generated</div>
-                    </div>
-                    <div>
-                      <div className="font-poppins font-bold text-3xl">15+</div>
-                      <div className="font-inter text-sm opacity-90">Countries Served</div>
-                    </div>
-                    <div>
-                      <div className="font-poppins font-bold text-3xl">98%</div>
-                      <div className="font-inter text-sm opacity-90">Client Retention</div>
-                    </div>
-                  </div>
+    {/* Values */}
+    <section className="theme-light pb-24 md:pb-32">
+      <div className="container mx-auto px-6">
+        <SectionHeading eyebrow="What we stand for" title="Three principles. *Zero* *shortcuts.*" />
+        <Stagger className="mt-14 grid gap-4 md:grid-cols-3">
+          {values.map((v, i) => (
+            <StaggerItem key={v.title}>
+              <div className={cn("paint flex min-h-[320px] flex-col rounded-[1.25rem] p-8", v.paint)}>
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/55">0{i + 1}</span>
+                <div className="mt-auto">
+                  <h3 className="font-display text-3xl font-light tracking-[-0.03em]">{v.title}</h3>
+                  <p className="mt-3 leading-relaxed text-white/70">{v.description}</p>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
+            </StaggerItem>
+          ))}
+        </Stagger>
+      </div>
+    </section>
 
-      {/* Team Section */}
-      <section className="py-16 bg-card">
-        <div className="container mx-auto px-6">
-          <h2 className="font-poppins font-bold text-3xl md:text-4xl mb-12 text-center text-foreground">
-            Meet the Architects
-          </h2>
-          
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {team.map((member, index) => (
-              <div
-                key={member.name}
-                className="bg-background border border-border rounded-xl p-6 text-center hover:shadow-card hover:-translate-y-2 transition-all duration-500 animate-fade-up"
-                style={{ animationDelay: `${index * 200}ms` }}
-              >
-                {/* Avatar */}
-                <div className="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden border-4 border-primary shadow-glow">
-                  <img 
-                    src={member.image} 
-                    alt={`${member.name} - ${member.role} at BluePrynt`}
-                    className="w-full h-full object-cover"
+    {/* Team */}
+    <section className="py-24 md:py-32">
+      <div className="container mx-auto px-6">
+        <SectionHeading eyebrow="Leadership" title="Meet *the* *team.*" description="The people drafting every BLUEPRYNT." />
+        <div className="mt-14 grid gap-6 md:grid-cols-3">
+          {team.map((m, i) => (
+            <Reveal key={m.name} delay={i * 0.08}>
+              <motion.article whileHover="hover" className="group">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-card">
+                  <motion.img
+                    src={m.image}
+                    alt={m.name}
+                    className="h-full w-full object-cover grayscale transition-[filter] duration-700 group-hover:grayscale-0"
+                    variants={{ hover: { scale: 1.04 } }}
+                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                   />
-                </div>
-                
-                <h3 className="font-poppins font-semibold text-xl mb-2 text-foreground">
-                  {member.name}
-                </h3>
-                
-                <p className="font-inter text-primary font-medium mb-3">
-                  {member.role}
-                </p>
-                
-                <p className="font-inter text-muted-foreground text-sm leading-relaxed mb-4">
-                  {member.bio}
-                </p>
-
-                {/* Achievements */}
-                <div className="flex flex-wrap justify-center gap-2 mb-4">
-                  {member.achievements.map((achievement) => (
-                    <Badge key={achievement} variant="secondary" className="text-xs">
-                      {achievement}
-                    </Badge>
-                  ))}
-                </div>
-
-                {/* Social Links */}
-                <div className="flex justify-center space-x-3">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                   <a
-                    href={member.linkedin}
-                    className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                    href={m.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${m.name} on LinkedIn`}
+                    className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur transition-colors hover:bg-white hover:text-black"
                   >
-                    <Linkedin className="w-4 h-4" />
+                    <Linkedin className="h-4 w-4" />
                   </a>
-                  <a
-                    href={member.twitter}
-                    className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300"
-                  >
-                    <Twitter className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Timeline Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-6">
-          <h2 className="font-poppins font-bold text-3xl md:text-4xl mb-12 text-center text-foreground">
-            Our Journey
-          </h2>
-          
-          <div className="max-w-4xl mx-auto">
-            <div className="relative">
-              {/* Timeline Line */}
-              <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-border" />
-              
-              {milestones.map((milestone, index) => (
-                <div
-                  key={milestone.year}
-                  className="relative flex items-start mb-12 animate-fade-up"
-                  style={{ animationDelay: `${index * 200}ms` }}
-                >
-                  {/* Icon */}
-                  <div className="relative z-10 w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center mr-6 shadow-glow">
-                    <milestone.icon className="w-8 h-8 text-primary-foreground" />
-                  </div>
-                  
-                  {/* Content */}
-                  <div className="flex-1 bg-card border border-border rounded-xl p-6">
-                    <div className="flex items-center mb-3">
-                      <Badge variant="secondary" className="mr-3">
-                        {milestone.year}
-                      </Badge>
-                      <h3 className="font-poppins font-semibold text-xl text-foreground">
-                        {milestone.title}
-                      </h3>
-                    </div>
-                    <p className="font-inter text-muted-foreground leading-relaxed">
-                      {milestone.description}
-                    </p>
+                  <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/60">{m.role}</p>
+                    <h3 className="mt-2 font-display text-3xl font-light tracking-[-0.03em]">{m.name}</h3>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
+                <p className="mt-5 leading-relaxed text-muted-foreground">{m.bio}</p>
+              </motion.article>
+            </Reveal>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
 
-      {/* Values Section */}
-      <section className="py-16 bg-gradient-hero">
-        <div className="container mx-auto px-6">
-          <h2 className="font-poppins font-bold text-3xl md:text-4xl mb-12 text-center text-foreground">
-            Our Values
-          </h2>
-          
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {values.map((value, index) => (
-              <div
-                key={value.title}
-                className="text-center animate-fade-up"
-                style={{ animationDelay: `${index * 200}ms` }}
-              >
-                <div className="w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center mx-auto mb-4 shadow-glow">
-                  <value.icon className="w-8 h-8 text-primary-foreground" />
-                </div>
-                
-                <h3 className="font-poppins font-semibold text-xl mb-3 text-foreground">
-                  {value.title}
-                </h3>
-                
-                <p className="font-inter text-muted-foreground leading-relaxed">
-                  {value.description}
-                </p>
-              </div>
-            ))}
-          </div>
+    {/* Journey */}
+    <section className="theme-light py-24 md:py-32">
+      <div className="container mx-auto px-6">
+        <SectionHeading eyebrow="Our journey" title="Built *floor* *by* *floor.*" />
+        <div className="mt-14 grid border-t border-border md:grid-cols-4">
+          {milestones.map((m, i) => (
+            <Reveal key={m.year} delay={0.1 + i * 0.1} className={cn("py-8 md:pr-8", i > 0 && "md:border-l md:border-border md:pl-8")}>
+              <p className="font-display text-6xl font-light tracking-[-0.05em]">{m.year}</p>
+              <h3 className="mt-4 font-display text-xl font-normal">{m.title}</h3>
+              <p className="mt-2 leading-relaxed text-muted-foreground">{m.description}</p>
+            </Reveal>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
 
-      {/* CTA Section */}
-      <section className="py-24 bg-card">
-        <div className="container mx-auto px-6 text-center">
-          <h2 className="font-poppins font-bold text-4xl md:text-5xl mb-6 text-foreground">
-            Want to Join Our Story?
-          </h2>
-          <p className="font-inter text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            We're always looking for exceptional talent and amazing clients to add to our blueprint.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button variant="hero" size="lg" asChild>
-              <a href="/brand-enquiry">
-                Work With Us
-                <ArrowRight className="ml-2" />
-              </a>
-            </Button>
-            
-            <Button variant="outline" size="lg" asChild>
-              <a href="/contact">Join Our Team</a>
-            </Button>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-};
+    <CTASection title="Build *with* *us.*" />
+  </main>
+);
 
 export default About;

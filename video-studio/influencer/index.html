@@ -1,0 +1,193 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"handle","type":"string","label":"Creator handle","default":"@aanya.creates"},
+    {"id":"sticker","type":"string","label":"Sticker text","default":"LINK IN BIO"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --cyan: #00e5ff; --blue: #0ea5ff; --navy: #0b0f19; --ink: #ffffff; --pink: #ff4d8d; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Outfit", sans-serif; color: var(--ink); }
+
+      /* Stand-in "footage": a warm, out-of-focus creator set. */
+      #set { position: absolute; inset: -80px; background: linear-gradient(170deg, #f3c9a8 0%, #d98c6a 35%, #6b4a7a 70%, #1f2240 100%); }
+      .bokeh { position: absolute; border-radius: 50%; filter: blur(40px); }
+      #person { position: absolute; left: 50%; top: 520px; width: 560px; height: 1500px; margin-left: -280px; }
+      #person i { position: absolute; left: 50%; top: 0; width: 300px; height: 360px; margin-left: -150px; border-radius: 48% 48% 44% 44%; background: #e9b897; filter: blur(6px); }
+      #person b { position: absolute; left: 0; right: 0; top: 330px; bottom: 0; border-radius: 280px 280px 0 0; background: #2a3a6e; filter: blur(6px); }
+      #shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,15,25,0.35), rgba(11,15,25,0) 30%, rgba(11,15,25,0) 60%, rgba(11,15,25,0.55)); }
+
+      .glass { background: rgba(11,15,25,0.62); border: 1.5px solid rgba(0,229,255,0.35); box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+
+      #lower { position: absolute; left: 120px; top: 1080px; display: flex; align-items: center; gap: 22px; padding: 18px 18px 18px 18px; border-radius: 999px; }
+      #avatar { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan), var(--blue)); border: 4px solid #fff; }
+      #handle { font-size: 40px; font-weight: 700; }
+      #tick { width: 40px; height: 40px; border-radius: 50%; background: var(--cyan); color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; }
+      #follow { margin-left: 8px; padding: 16px 30px; border-radius: 999px; background: var(--cyan); color: var(--navy); font-size: 32px; font-weight: 800; }
+
+      #followers { position: absolute; left: 120px; top: 330px; padding: 26px 34px; border-radius: 30px; }
+      #f-num { font-size: 96px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; background: linear-gradient(90deg, var(--cyan), var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      #f-label { margin-top: 6px; font-size: 32px; opacity: 0.85; }
+
+      #promo { position: absolute; right: 200px; top: 600px; padding: 26px 34px; border-radius: 26px; background: #fff; color: var(--navy); text-align: center; border: 4px dashed var(--navy); }
+      #promo small { display: block; font-size: 28px; font-weight: 700; letter-spacing: 0.18em; }
+      #promo strong { display: block; font-size: 60px; font-weight: 900; letter-spacing: 0.04em; color: #075985; }
+
+      #hearts { position: absolute; right: 120px; top: 760px; width: 200px; height: 700px; }
+      .heart { position: absolute; bottom: 0; left: 70px; width: 64px; height: 64px; }
+      .heart svg { width: 100%; height: 100%; }
+      #likes { position: absolute; right: 120px; top: 1470px; width: 200px; text-align: center; font-size: 38px; font-weight: 800; }
+
+      #poll { position: absolute; left: 120px; right: 120px; top: 380px; padding: 34px; border-radius: 34px; }
+      #poll h3 { font-size: 46px; font-weight: 800; margin-bottom: 24px; }
+      .opt { position: relative; height: 92px; border-radius: 22px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 16px; }
+      .opt .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 22px; }
+      #o1 .bar { background: linear-gradient(90deg, var(--cyan), var(--blue)); }
+      #o2 .bar { background: rgba(255,255,255,0.16); }
+      .opt span { position: absolute; left: 28px; top: 50%; margin-top: -24px; font-size: 38px; font-weight: 700; line-height: 48px; }
+      .opt em { position: absolute; right: 28px; top: 50%; margin-top: -24px; font-style: normal; font-size: 38px; font-weight: 800; line-height: 48px; }
+
+      #swipe { position: absolute; left: 120px; right: 120px; top: 1230px; text-align: center; }
+      #chev { font-size: 64px; line-height: 0.5; color: var(--cyan); }
+      #chev div { height: 36px; }
+      #swipe-pill { display: inline-flex; margin-top: 30px; padding: 28px 56px; border-radius: 999px; background: #fff; color: var(--navy); font-size: 42px; font-weight: 800; }
+
+      #end-bg { position: absolute; inset: 0; background: radial-gradient(100% 70% at 50% 40%, #12203f, var(--navy)); }
+      #end-grid { position: absolute; inset: 0; opacity: 0.25; background-image: linear-gradient(rgba(14,165,255,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(14,165,255,0.35) 1px, transparent 1px); background-size: 120px 120px; }
+      #end { position: absolute; left: 120px; right: 120px; top: 640px; text-align: center; }
+      #end-kicker { font-size: 32px; letter-spacing: 0.4em; padding-left: 0.4em; color: var(--cyan); font-weight: 600; }
+      #end-word { margin-top: 24px; font-size: 128px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+      #end-sub { margin-top: 30px; font-size: 40px; opacity: 0.8; }
+      #end-sub b { color: var(--cyan); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920" data-fps="30">
+      <div id="footage" class="clip" data-start="0" data-duration="8.1" data-track-index="0" data-layout-ignore data-layout-allow-overflow style="position:absolute;inset:0">
+        <div id="set">
+          <div class="bokeh" style="left:120px;top:220px;width:260px;height:260px;background:rgba(255,240,200,0.7)"></div>
+          <div class="bokeh" style="left:760px;top:360px;width:200px;height:200px;background:rgba(255,200,160,0.6)"></div>
+          <div class="bokeh" style="left:640px;top:120px;width:150px;height:150px;background:rgba(0,229,255,0.45)"></div>
+        </div>
+        <div id="person"><b></b><i></i></div>
+        <div id="shade"></div>
+      </div>
+
+      <div id="lower" class="glass clip" data-start="0" data-duration="8.1" data-track-index="1" style="z-index:3">
+        <div id="avatar"></div>
+        <div id="handle" data-var-text="handle">@aanya.creates</div>
+        <div id="tick">✓</div>
+        <div id="follow">Follow</div>
+      </div>
+
+      <div id="followers" class="glass clip" data-start="0.9" data-duration="3.4" data-track-index="2" style="z-index:3">
+        <div id="f-num">0.9M</div>
+        <div id="f-label">followers</div>
+      </div>
+
+      <div id="promo" class="clip" data-start="2.2" data-duration="2.6" data-track-index="3" style="z-index:4">
+        <small>NEW DROP</small>
+        <strong data-var-text="sticker">LINK IN BIO</strong>
+      </div>
+
+      <div id="hearts-layer" class="clip" data-start="3.0" data-duration="3.2" data-track-index="4" data-layout-ignore style="position:absolute;inset:0;z-index:3">
+        <div id="hearts"></div>
+      </div>
+      <div id="likes" class="clip" data-start="3.0" data-duration="3.2" data-track-index="5" style="z-index:3">48.2K</div>
+
+      <div id="poll" class="glass clip" data-start="4.5" data-duration="2.3" data-track-index="2" style="z-index:3">
+        <h3>Which drop next?</h3>
+        <div class="opt" id="o1"><div class="bar"></div><span>Summer edit</span><em>62%</em></div>
+        <div class="opt" id="o2"><div class="bar"></div><span>Street fits</span><em>38%</em></div>
+      </div>
+
+      <div id="swipe" class="clip" data-start="6.0" data-duration="2.1" data-track-index="3" style="z-index:4">
+        <div id="chev"><div>︿</div><div>︿</div><div>︿</div></div>
+        <div id="swipe-pill">Shop the collab</div>
+      </div>
+
+      <div id="endcard" class="clip" data-start="7.7" data-duration="2.3" data-track-index="6" style="position:absolute;inset:0;z-index:5">
+        <div id="end-inner" style="position:absolute;inset:0">
+          <div id="end-bg"></div>
+          <div id="end-grid"></div>
+          <div id="end">
+            <div id="end-kicker">CREATOR KIT</div>
+            <div id="end-word">Collab-ready motion.</div>
+            <div id="end-sub">Made by <b>BLUEPRYNT</b> Studio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Hearts: fixed, hand-placed drift paths (deterministic).
+      const hearts = document.getElementById("hearts");
+      const HEART = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2.1 4.5 5.8 4.1 8 3.9 9.8 5 12 7.2 14.2 5 16 3.9 18.2 4.1c3.7.4 5.5 4.3 3.8 7.6C19.5 16.4 12 21 12 21z"/></svg>';
+      const drift = [[-40, 0.0, "#ff4d8d"], [30, 0.18, "#00e5ff"], [-10, 0.34, "#ff4d8d"], [50, 0.5, "#ffffff"], [-55, 0.66, "#ff4d8d"], [15, 0.82, "#0ea5ff"], [-25, 1.0, "#ff4d8d"], [40, 1.2, "#00e5ff"], [-35, 1.4, "#ff4d8d"]];
+      drift.forEach(([, , c], i) => {
+        const h = document.createElement("div");
+        h.className = "heart"; h.id = "heart-" + i; h.style.color = c; h.innerHTML = HEART;
+        hearts.appendChild(h);
+      });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Footage: handheld drift.
+      tl.fromTo("#set", { x: 0, y: 0, scale: 1.02 }, { x: -30, y: 20, scale: 1.06, duration: 8.1, ease: "sine.inOut" }, 0);
+      tl.fromTo("#person", { x: 0 }, { x: 24, duration: 8.1, ease: "sine.inOut" }, 0);
+
+      // Lower third slides in from the left, already partly on at frame 0.
+      tl.fromTo("#avatar", { scale: 0.6 }, { scale: 1, duration: 0.5, ease: "back.out(2)" }, 0);
+      tl.fromTo("#handle, #tick", { opacity: 0.3, x: -20 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.08, ease: "expo.out" }, 0.1);
+      tl.fromTo("#follow", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, 0.45);
+      tl.to("#follow", { scale: 0.9, duration: 0.1, ease: "power2.in", yoyo: true, repeat: 1 }, 1.6);
+      tl.fromTo("#follow", { backgroundColor: "#00e5ff" }, { backgroundColor: "#ffffff", duration: 0.2, immediateRender: false }, 1.75);
+
+      // Follower counter.
+      const f = { v: 0.9 };
+      const fEl = document.getElementById("f-num");
+      tl.fromTo("#f-num, #f-label", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "expo.out" }, 0.95);
+      tl.fromTo(f, { v: 0.9 }, { v: 1.2, duration: 1.6, ease: "power3.out", onUpdate: () => { fEl.textContent = f.v.toFixed(2) + "M"; } }, 1.1);
+      tl.to("#f-num, #f-label", { opacity: 0, y: -20, duration: 0.2, ease: "power2.in" }, 4.05);
+
+      // Promo sticker slaps on.
+      tl.fromTo("#promo small, #promo strong", { opacity: 0, scale: 1.8, rotation: -14 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.4, stagger: 0.06, ease: "back.out(2.2)" }, 2.25);
+      tl.to("#promo small, #promo strong", { opacity: 0, scale: 0.7, duration: 0.2, ease: "power2.in" }, 4.55);
+
+      // Hearts float up.
+      drift.forEach(([dx, d], i) => {
+        tl.fromTo("#heart-" + i, { y: 0, x: 0, scale: 0.4 }, { y: -620, x: dx, scale: 1.1, duration: 1.8, ease: "power1.out" }, 3.05 + d);
+        tl.fromTo("#heart-" + i, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out" }, 3.05 + d);
+        tl.to("#heart-" + i, { opacity: 0, duration: 0.5, ease: "power1.in" }, 4.35 + d);
+      });
+      tl.fromTo("#likes", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 3.05);
+
+      // Poll fills.
+      tl.fromTo("#poll h3, .opt", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "expo.out" }, 4.55);
+      tl.fromTo("#o1 .bar", { width: "0%" }, { width: "62%", duration: 0.9, ease: "power3.out" }, 4.9);
+      tl.fromTo("#o2 .bar", { width: "0%" }, { width: "38%", duration: 0.9, ease: "power3.out" }, 4.95);
+      tl.to("#poll h3, .opt", { opacity: 0, y: -20, duration: 0.2, stagger: 0.03, ease: "power2.in" }, 6.55);
+
+      // Swipe-up CTA.
+      tl.fromTo("#chev div", { opacity: 0.2, y: 20 }, { opacity: 1, y: 0, duration: 0.35, stagger: { each: 0.1, from: "end" }, ease: "power2.out" }, 6.05);
+      tl.fromTo("#chev div", { opacity: 1, y: 0 }, { opacity: 0.25, y: -12, duration: 0.35, stagger: { each: 0.1, from: "end" }, ease: "power2.in", immediateRender: false }, 6.75);
+      tl.fromTo("#swipe-pill", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.6)" }, 6.15);
+
+      // End card: iris opens from the CTA.
+      tl.fromTo("#end-inner", { clipPath: "circle(0% at 50% 70%)" }, { clipPath: "circle(130% at 50% 70%)", duration: 0.5, ease: "power2.inOut" }, 7.7);
+      tl.fromTo("#end-kicker", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 7.8);
+      tl.fromTo("#end-word", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 7.85);
+      tl.fromTo("#end-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 7.95);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

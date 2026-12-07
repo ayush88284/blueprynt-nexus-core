@@ -1,0 +1,151 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"brand","type":"string","label":"Brand","default":"RUNWAL"},
+    {"id":"cta","type":"string","label":"Call to action","default":"Register your interest"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0b0906;
+        --gold: #d9b76e;
+        --cream: #f4ead4;
+        --stone: #2b241a;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Montserrat", sans-serif; color: var(--cream); }
+
+      #sky { position: absolute; inset: 0; }
+      #sky-fill { position: absolute; inset: 0; background: linear-gradient(180deg, #120e0a 0%, #3a2616 48%, #8a5a2b 72%, #c88f4a 100%); }
+      #sky-night { position: absolute; inset: 0; background: linear-gradient(180deg, #05060a 0%, #0f1420 55%, #22283a 100%); opacity: 0; }
+      #sun { position: absolute; left: 50%; top: 1240px; width: 900px; height: 900px; margin-left: -450px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,140,0.85) 0%, rgba(232,160,80,0.35) 35%, transparent 70%); }
+
+      #city-wrap { position: absolute; left: 0; right: 0; bottom: 0; height: 1920px; }
+      #city { position: absolute; left: 0; right: 0; bottom: 0; height: 1100px; }
+      .tower { position: absolute; bottom: 0; background: linear-gradient(180deg, #1c160f, #0d0a07); border-top: 2px solid rgba(217,183,110,0.35); transform-origin: 50% 100%; }
+      .tower .lights { position: absolute; inset: 24px 14px 0 14px; opacity: 0;
+        background-image: repeating-linear-gradient(90deg, rgba(255,210,130,0.75) 0 10px, transparent 10px 24px),
+                          repeating-linear-gradient(180deg, transparent 0 16px, rgba(11,9,6,1) 16px 34px);
+        background-blend-mode: multiply; mix-blend-mode: screen; }
+      .tower.hero { border-top: 3px solid var(--gold); }
+      .tower.hero::after { content: ""; position: absolute; left: 50%; top: -120px; width: 4px; height: 120px; margin-left: -2px; background: var(--gold); }
+      #ground-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: linear-gradient(0deg, var(--ground) 10%, transparent); }
+
+      .center { position: absolute; left: 120px; right: 120px; text-align: center; }
+      #brand { top: 520px; }
+      #brand-word { font-size: 112px; font-weight: 700; letter-spacing: 0.24em; padding-left: 0.24em; color: var(--gold); }
+      #brand-word span { display: inline-block; }
+      #brand-sub { margin-top: 28px; font-size: 30px; letter-spacing: 0.5em; padding-left: 0.5em; font-weight: 400; color: var(--cream); }
+
+      #headline { top: 470px; }
+      #headline h1 { font-family: "Playfair Display", serif; font-weight: 400; font-style: italic; font-size: 108px; line-height: 1.05; color: var(--cream); }
+      #headline h1 span { display: inline-block; }
+      #headline h1 em { font-style: italic; color: var(--gold); }
+
+      #amenities { top: 830px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+      .chip { display: inline-flex; align-items: center; gap: 18px; padding: 22px 40px; border-radius: 999px; border: 1.5px solid rgba(217,183,110,0.55); background: rgba(20,15,10,0.92); font-size: 38px; letter-spacing: 0.06em; }
+      .chip i { width: 12px; height: 12px; transform: rotate(45deg); background: var(--gold); display: block; }
+
+      #endcard { top: 560px; }
+      #end-line { width: 0; height: 3px; margin: 0 auto 56px; background: var(--gold); }
+      #end-word { font-size: 116px; font-weight: 700; letter-spacing: 0.2em; padding-left: 0.2em; color: var(--cream); }
+      #end-sub { margin-top: 30px; font-size: 30px; letter-spacing: 0.34em; padding-left: 0.34em; color: var(--gold); }
+      #end-cta { display: inline-flex; margin-top: 90px; padding: 30px 56px; border-radius: 999px; background: var(--gold); color: #1a130a; font-size: 38px; font-weight: 700; letter-spacing: 0.04em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920" data-fps="30">
+      <div id="sky" class="clip" data-start="0" data-duration="10" data-track-index="0" data-layout-ignore>
+        <div id="sky-fill"></div>
+        <div id="sky-night"></div>
+        <div id="sun"></div>
+      </div>
+
+      <div id="city-layer" class="clip" data-start="0" data-duration="10" data-track-index="1" data-layout-allow-overflow data-layout-ignore style="position:absolute;inset:0;z-index:2">
+        <div id="city-wrap">
+          <div id="city">
+            <div class="tower" style="left:-20px;width:170px;height:520px"><div class="lights"></div></div>
+            <div class="tower" style="left:130px;width:140px;height:700px"><div class="lights"></div></div>
+            <div class="tower" style="left:250px;width:190px;height:560px"><div class="lights"></div></div>
+            <div class="tower hero" style="left:430px;width:220px;height:980px"><div class="lights"></div></div>
+            <div class="tower" style="left:640px;width:170px;height:760px"><div class="lights"></div></div>
+            <div class="tower" style="left:790px;width:150px;height:600px"><div class="lights"></div></div>
+            <div class="tower" style="left:920px;width:190px;height:820px"><div class="lights"></div></div>
+          </div>
+          <div id="ground-fade"></div>
+        </div>
+      </div>
+
+      <div id="brand" class="center clip" data-start="0" data-duration="3.3" data-track-index="2" style="z-index:3">
+        <div id="brand-word"><span>R</span><span>U</span><span>N</span><span>W</span><span>A</span><span>L</span></div>
+        <div id="brand-sub">PRESENTS</div>
+      </div>
+
+      <div id="headline" class="center clip" data-start="3.1" data-duration="3.6" data-track-index="2" style="z-index:3">
+        <h1><span>Where</span> <span>the</span> <span>skyline</span><br /><span><em>comes</em></span> <span><em>home.</em></span></h1>
+      </div>
+
+      <div id="amenities" class="center clip" data-start="4.4" data-duration="2.3" data-track-index="3" style="z-index:3">
+        <div class="chip"><i></i>Sky Lounge</div>
+        <div class="chip"><i></i>Infinity Pool</div>
+        <div class="chip"><i></i>Private Clubhouse</div>
+      </div>
+
+      <div id="endcard" class="center clip" data-start="6.8" data-duration="3.2" data-track-index="2" style="z-index:3">
+        <div id="end-line"></div>
+        <div id="end-word" data-var-text="brand">RUNWAL</div>
+        <div id="end-sub">LUXURY RESIDENCES</div>
+        <div id="end-cta"><span data-var-text="cta">Register your interest</span>&nbsp;→</div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Sky: dusk sun sinks, then night floods in for the end card.
+      tl.fromTo("#sun", { y: 0, opacity: 1 }, { y: 260, opacity: 0.55, duration: 6.8, ease: "power1.inOut" }, 0);
+      tl.fromTo("#sky-night", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.inOut" }, 6.6);
+
+      // Towers rise, hero tower last.
+      const towers = gsap.utils.toArray(".tower");
+      towers.forEach((t, i) => {
+        const order = [2, 1, 3, 6, 4, 0, 5][i];
+        tl.fromTo(t, { scaleY: 0.4 }, { scaleY: 1, duration: 1.5, ease: "expo.out" }, 0.05 + order * 0.08);
+      });
+      tl.fromTo(".tower .lights", { opacity: 0 }, { opacity: 0.9, duration: 0.4, stagger: 0.07, ease: "power2.out" }, 1.3);
+
+      // Camera tilts up the skyline as the headline arrives, then settles low for the end card.
+      tl.fromTo("#city-wrap", { y: 0 }, { y: 220, duration: 1.1, ease: "power2.inOut" }, 3.0);
+      tl.to("#city-wrap", { y: 380, duration: 0.9, ease: "power2.inOut" }, 6.5);
+
+      // Brand: letter by letter.
+      tl.fromTo("#brand-word span", { opacity: 0.25, filter: "blur(10px)", y: 30 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.6, stagger: 0.09, ease: "expo.out" }, 0);
+      tl.fromTo("#brand-sub", { opacity: 0, scale: 1.25, filter: "blur(6px)" }, { opacity: 0.85, scale: 1, filter: "blur(0px)", duration: 1.1, ease: "power3.out" }, 0.9);
+      tl.to("#brand-word, #brand-sub", { opacity: 0, filter: "blur(8px)", duration: 0.22, ease: "power2.in" }, 3.0);
+
+      // Headline: per word blur-in.
+      tl.fromTo("#headline h1 span", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.09, ease: "power4.out" }, 3.25);
+      tl.fromTo("#headline h1", { y: 0 }, { y: -170, duration: 0.7, ease: "power3.inOut" }, 4.3);
+      tl.to("#headline h1 span", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.03, ease: "power2.in" }, 6.4);
+
+      // Amenities.
+      tl.fromTo(".chip", { opacity: 0, y: 40, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, stagger: 0.16, ease: "expo.out" }, 4.55);
+      tl.to(".chip", { opacity: 0, y: -20, duration: 0.22, stagger: 0.04, ease: "power2.in" }, 6.4);
+
+      // End card.
+      tl.fromTo("#end-line", { width: 0 }, { width: 240, duration: 0.8, ease: "expo.out" }, 6.95);
+      tl.fromTo("#end-word", { opacity: 0, scale: 1.18, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.1, ease: "expo.out" }, 7.0);
+      tl.fromTo("#end-sub", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 7.5);
+      tl.fromTo("#end-cta", { opacity: 0, y: 30, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "back.out(1.4)" }, 7.9);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

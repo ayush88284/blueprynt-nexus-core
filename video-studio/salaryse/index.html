@@ -1,0 +1,158 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"cta","type":"string","label":"Call to action","default":"Apply in minutes"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0c0a1f;
+        --violet: #8b5cf6;
+        --lilac: #c4b5fd;
+        --mint: #5eead4;
+        --ink: #f5f3ff;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Montserrat", sans-serif; color: var(--ink); }
+
+      #bg { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, #241a5c 0%, var(--ground) 60%); }
+      .blob { position: absolute; border-radius: 50%; filter: blur(90px); }
+      #blob-a { width: 760px; height: 760px; left: -200px; top: 300px; background: rgba(139,92,246,0.55); }
+      #blob-b { width: 640px; height: 640px; right: -220px; top: 1000px; background: rgba(94,234,212,0.28); }
+      #grid { position: absolute; inset: 0; opacity: 0.18;
+        background-image: linear-gradient(rgba(196,181,253,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(196,181,253,0.35) 1px, transparent 1px);
+        background-size: 90px 90px; mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%); -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%); }
+
+      .center { position: absolute; left: 120px; right: 120px; text-align: center; }
+      #hook { top: 360px; }
+      #hook h1 { font-size: 98px; font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; }
+      #hook h1 span { display: inline-block; }
+      #hook h1 .accent { background: linear-gradient(90deg, var(--lilac), var(--mint)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+      #card-stage { position: absolute; left: 0; right: 0; top: 700px; height: 560px; perspective: 1600px; }
+      #card { position: absolute; left: 50%; top: 0; width: 820px; height: 516px; margin-left: -410px; border-radius: 40px; overflow: hidden;
+        background: linear-gradient(135deg, #2e1f73 0%, #6d3ff0 45%, #a78bfa 75%, #5eead4 120%);
+        box-shadow: 0 60px 120px rgba(76, 29, 149, 0.55), inset 0 0 0 1.5px rgba(255,255,255,0.25); transform-style: preserve-3d; }
+      #card-sheen { position: absolute; top: -20%; bottom: -20%; width: 260px; left: -300px; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent); }
+      #card-brand { position: absolute; left: 56px; top: 50px; font-size: 44px; font-weight: 800; letter-spacing: 0.06em; }
+      #card-tier { position: absolute; right: 56px; top: 58px; font-size: 28px; font-weight: 600; letter-spacing: 0.3em; opacity: 0.85; }
+      #chip { position: absolute; left: 56px; top: 170px; width: 110px; height: 84px; border-radius: 16px; background: linear-gradient(135deg, #f8e7a8, #c9a74a); box-shadow: inset 0 0 0 2px rgba(0,0,0,0.15); }
+      #chip::before, #chip::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: rgba(0,0,0,0.25); }
+      #chip::before { top: 28px; } #chip::after { top: 54px; }
+      #wave { position: absolute; left: 196px; top: 180px; width: 64px; height: 64px; border-radius: 50%; border: 5px solid transparent; border-right-color: rgba(255,255,255,0.8); }
+      #card-number { position: absolute; left: 56px; top: 316px; font-family: "Space Mono", monospace; font-size: 44px; letter-spacing: 0.08em; }
+      #card-name { position: absolute; left: 56px; bottom: 50px; font-size: 28px; letter-spacing: 0.22em; opacity: 0.9; }
+      #card-net { position: absolute; right: 56px; bottom: 40px; width: 120px; height: 72px; }
+      #card-net i { position: absolute; top: 0; width: 72px; height: 72px; border-radius: 50%; }
+      #card-net i:first-child { left: 0; background: rgba(255,255,255,0.75); }
+      #card-net i:last-child { right: 0; background: rgba(255,255,255,0.4); }
+
+      #cashback { top: 1310px; }
+      #cb-label { font-size: 30px; letter-spacing: 0.3em; color: var(--lilac); font-weight: 600; }
+      #cb-value { margin-top: 14px; font-size: 128px; font-weight: 800; letter-spacing: -0.02em; color: var(--mint); font-variant-numeric: tabular-nums; }
+
+      #perks { top: 1300px; display: flex; flex-direction: column; gap: 22px; align-items: stretch; }
+      .perk { display: flex; align-items: center; gap: 26px; padding: 26px 34px; border-radius: 28px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(196,181,253,0.25); font-size: 38px; font-weight: 600; text-align: left; }
+      .perk b { flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--mint); color: #0c0a1f; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+
+      #end { top: 1330px; }
+      #end-brand { font-size: 104px; font-weight: 800; letter-spacing: 0.02em; }
+      #end-tag { margin-top: 18px; font-size: 34px; color: var(--lilac); font-weight: 500; }
+      #end-cta { display: inline-flex; margin-top: 56px; padding: 30px 60px; border-radius: 999px; background: linear-gradient(90deg, var(--violet), #22d3ee); font-size: 40px; font-weight: 700; color: #fff; box-shadow: 0 20px 60px rgba(139,92,246,0.5); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920" data-fps="30">
+      <div id="bg-layer" class="clip" data-start="0" data-duration="10" data-track-index="0" data-layout-ignore style="position:absolute;inset:0">
+        <div id="bg"></div>
+        <div id="blob-a" class="blob"></div>
+        <div id="blob-b" class="blob"></div>
+        <div id="grid"></div>
+      </div>
+
+      <div id="hook" class="center clip" data-start="0" data-duration="10" data-track-index="1" style="z-index:3">
+        <h1><span>Your</span> <span>salary.</span><br /><span class="accent">Now</span> <span class="accent">it</span> <span class="accent">pays</span> <span class="accent">back.</span></h1>
+      </div>
+
+      <div id="card-layer" class="clip" data-start="0" data-duration="10" data-track-index="2" data-layout-allow-overflow style="position:absolute;inset:0;z-index:2">
+        <div id="card-stage">
+          <div id="card">
+            <div id="card-sheen"></div>
+            <div id="card-brand">SALARYSE</div>
+            <div id="card-tier">CREDIT</div>
+            <div id="chip"></div>
+            <div id="wave"></div>
+            <div id="card-number">•••• •••• •••• 2026</div>
+            <div id="card-name">YOUR NAME HERE</div>
+            <div id="card-net"><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cashback" class="center clip" data-start="2.4" data-duration="2.2" data-track-index="3" style="z-index:3">
+        <div id="cb-label">CASHBACK EARNED</div>
+        <div id="cb-value">₹0</div>
+      </div>
+
+      <div id="perks" class="center clip" data-start="4.6" data-duration="2.6" data-track-index="3" style="z-index:3">
+        <div class="perk"><b>✓</b>Instant digital approval</div>
+        <div class="perk"><b>✓</b>Rewards on every spend</div>
+        <div class="perk"><b>✓</b>Built for salaried India</div>
+      </div>
+
+      <div id="end" class="center clip" data-start="7.2" data-duration="2.8" data-track-index="3" style="z-index:3">
+        <div id="end-brand">SALARYSE</div>
+        <div id="end-tag">The card that pays you back.</div>
+        <div id="end-cta"><span data-var-text="cta">Apply in minutes</span>&nbsp;→</div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Background drift.
+      tl.fromTo("#blob-a", { x: 0, y: 0 }, { x: 260, y: 180, duration: 10, ease: "sine.inOut" }, 0);
+      tl.fromTo("#blob-b", { x: 0, y: 0 }, { x: -200, y: -260, duration: 10, ease: "sine.inOut" }, 0);
+
+      // Hook: first line on screen at frame 0, second line per word.
+      tl.fromTo("#hook h1 span:nth-child(-n+2)", { opacity: 0.8, filter: "blur(2px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, stagger: 0.1, ease: "power4.out" }, 0);
+      tl.fromTo("#hook h1 .accent", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, stagger: 0.08, ease: "power4.out" }, 0.55);
+      tl.to("#hook h1", { y: -80, scale: 0.78, duration: 0.8, ease: "power3.inOut" }, 1.6);
+      tl.to("#hook h1 span", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.02, ease: "power2.in" }, 6.9);
+
+      // Card: swings in from the side, settles, sheen sweeps.
+      tl.fromTo("#card", { rotationY: -60, rotationX: 18, y: 200, opacity: 0.6, scale: 0.88 }, { rotationY: -14, rotationX: 10, y: 0, opacity: 1, scale: 1, duration: 1.5, ease: "expo.out" }, 0);
+      tl.to("#card", { rotationY: 8, rotationX: 4, duration: 3.2, ease: "sine.inOut" }, 2.4);
+      tl.fromTo("#card-sheen", { x: 0 }, { x: 1500, duration: 0.9, ease: "power2.inOut" }, 2.0);
+      tl.fromTo("#card-sheen", { x: 0 }, { x: 1500, duration: 0.9, ease: "power2.inOut", immediateRender: false }, 5.6);
+      // Card lifts to the top for the end card.
+      tl.to("#card", { rotationY: 0, rotationX: 0, y: -250, scale: 0.86, duration: 0.9, ease: "power3.inOut" }, 6.8);
+
+      // Cashback counter.
+      const cb = { v: 0 };
+      const cbEl = document.getElementById("cb-value");
+      tl.fromTo("#cashback", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 2.4);
+      tl.fromTo(cb, { v: 0 }, { v: 2450, duration: 1.6, ease: "power3.out", onUpdate: () => { cbEl.textContent = "₹" + Math.round(cb.v).toLocaleString("en-IN"); } }, 2.55);
+      tl.to("#cashback", { opacity: 0, y: -30, duration: 0.22, ease: "power2.in" }, 4.35);
+
+      // Perks.
+      tl.fromTo(".perk", { opacity: 0, x: -60, filter: "blur(6px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.6, stagger: 0.18, ease: "expo.out" }, 4.65);
+      tl.fromTo(".perk b", { scale: 0 }, { scale: 1, duration: 0.5, stagger: 0.18, ease: "back.out(2)" }, 4.85);
+      tl.to(".perk", { opacity: 0, x: 40, duration: 0.2, stagger: 0.04, ease: "power2.in" }, 6.9);
+
+      // End card.
+      tl.fromTo("#end-brand", { opacity: 0, scale: 1.15, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.9, ease: "expo.out" }, 7.3);
+      tl.fromTo("#end-tag", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 7.5);
+      tl.fromTo("#end-cta", { opacity: 0, y: 30, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "back.out(1.5)" }, 7.6);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

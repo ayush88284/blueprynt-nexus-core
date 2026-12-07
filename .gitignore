@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.gstack/
+
+# HyperFrames working files (sources are kept, renders and previews are not)
+video-studio/*/renders/
+video-studio/*/.hyperframes/

@@ -19,7 +19,7 @@ const Blog = () => {
 
   const featuredPost = {
     id: 1,
-    title: "The Future of AI in Marketing: 2024 Blueprint",
+    title: "The Future of AI in Marketing: 2024 Playbook",
     excerpt: "How artificial intelligence is reshaping digital marketing strategies and what brands need to know to stay ahead.",
     author: "Ayush Kumar",
     date: "Dec 15, 2024",
@@ -89,7 +89,7 @@ const Blog = () => {
       id: 7,
       title: "Myntra's Mobile-First Strategy: A Case Study",
       excerpt: "How we helped Myntra optimize their mobile experience and increase conversions by 280%.",
-      author: "Team BluePrynt",
+      author: "Team BLUEPRYNT",
       date: "Nov 30, 2024",
       readTime: "11 min read",
       category: "case-studies",
@@ -117,12 +117,12 @@ const Blog = () => {
   };
 
   return (
-    <div className="min-h-screen pt-24 bg-background">
+    <div className="min-h-screen pt-32 bg-background">
       {/* Hero Section */}
-      <section className="py-16 bg-gradient-hero">
-        <div className="container mx-auto px-6 text-center">
-          <h1 className="font-poppins font-bold text-5xl md:text-6xl mb-6 text-foreground">
-            Insights & Blueprints
+      <section className="relative overflow-hidden py-20">
+        <div className="container relative mx-auto px-6 text-center">
+          <h1 className="font-display font-light tracking-[-0.045em] text-5xl md:text-7xl mb-6 text-foreground">
+            Insights from <span className="opacity-40">BLUEPRYNT</span>
           </h1>
           <p className="font-inter text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
             Deep dives into marketing strategies, case studies, and industry insights 
@@ -180,7 +180,7 @@ const Blog = () => {
       {/* Featured Post */}
       <section className="py-16">
         <div className="container mx-auto px-6">
-          <h2 className="font-poppins font-bold text-2xl mb-8 text-foreground">Featured Article</h2>
+          <h2 className="font-display font-light text-2xl mb-8 text-foreground">Featured Article</h2>
           
           <div className="bg-card border border-border rounded-xl overflow-hidden hover:shadow-card transition-all duration-500 group">
             <div className="grid lg:grid-cols-2">
@@ -190,7 +190,7 @@ const Blog = () => {
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center text-white">
                     <Lightbulb className="w-16 h-16 mx-auto mb-4 opacity-80" />
-                    <h3 className="font-poppins font-bold text-2xl">Featured</h3>
+                    <h3 className="font-display font-light text-2xl">Featured</h3>
                   </div>
                 </div>
               </div>
@@ -206,7 +206,7 @@ const Blog = () => {
                   ))}
                 </div>
 
-                <h3 className="font-poppins font-bold text-2xl lg:text-3xl mb-4 text-foreground group-hover:text-cyan transition-colors">
+                <h3 className="font-display font-light text-2xl lg:text-3xl mb-4 text-foreground group-hover:text-cyan transition-colors">
                   {featuredPost.title}
                 </h3>
 
@@ -247,7 +247,7 @@ const Blog = () => {
       <section className="py-16 bg-card">
         <div className="container mx-auto px-6">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="font-poppins font-bold text-2xl text-foreground">Latest Articles</h2>
+            <h2 className="font-display font-light text-2xl text-foreground">Latest Articles</h2>
             <p className="font-inter text-muted-foreground">
               {filteredPosts.length} article{filteredPosts.length !== 1 ? 's' : ''} found
             </p>
@@ -265,7 +265,7 @@ const Blog = () => {
                   <div className="absolute inset-0 bg-gradient-primary opacity-60" />
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="text-center text-white">
-                      <div className="font-poppins font-bold text-sm opacity-80">#{post.id}</div>
+                      <div className="font-display font-light text-sm opacity-80">#{post.id}</div>
                       <div className="font-inter text-xs opacity-60 mt-1">{post.category}</div>
                     </div>
                   </div>
@@ -278,7 +278,7 @@ const Blog = () => {
 
                 {/* Content */}
                 <div className="p-6">
-                  <h3 className="font-poppins font-semibold text-lg mb-3 text-foreground group-hover:text-cyan transition-colors line-clamp-2">
+                  <h3 className="font-display font-normal text-lg mb-3 text-foreground group-hover:text-cyan transition-colors line-clamp-2">
                     {post.title}
                   </h3>
 
@@ -332,8 +332,8 @@ const Blog = () => {
       {/* Newsletter Signup */}
       <section className="py-24 bg-gradient-hero">
         <div className="container mx-auto px-6 text-center">
-          <h2 className="font-poppins font-bold text-4xl md:text-5xl mb-6 text-foreground">
-            Stay Updated with BluePrynt Insights
+          <h2 className="font-display font-light text-4xl md:text-5xl mb-6 text-foreground">
+            Stay Updated with BLUEPRYNT Insights
           </h2>
           <p className="font-inter text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
             Get the latest marketing strategies, case studies, and industry insights 

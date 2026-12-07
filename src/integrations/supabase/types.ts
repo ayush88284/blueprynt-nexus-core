@@ -14,7 +14,156 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      brand_enquiries: {
+        Row: {
+          id: string
+          created_at: string
+          company_name: string
+          website: string | null
+          industry: string
+          company_size: string
+          full_name: string
+          email: string
+          phone: string
+          position: string
+          services: string[]
+          budget: string
+          timeline: string
+          challenges: string
+          goals: string
+          current_marketing: string
+          additional_info: string | null
+          hear_about_us: string
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          company_name: string
+          website?: string | null
+          industry: string
+          company_size: string
+          full_name: string
+          email: string
+          phone: string
+          position: string
+          services?: string[]
+          budget: string
+          timeline: string
+          challenges: string
+          goals: string
+          current_marketing: string
+          additional_info?: string | null
+          hear_about_us: string
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          company_name?: string
+          website?: string | null
+          industry?: string
+          company_size?: string
+          full_name?: string
+          email?: string
+          phone?: string
+          position?: string
+          services?: string[]
+          budget?: string
+          timeline?: string
+          challenges?: string
+          goals?: string
+          current_marketing?: string
+          additional_info?: string | null
+          hear_about_us?: string
+        }
+        Relationships: []
+      }
+      contact_submissions: {
+        Row: {
+          id: string
+          created_at: string
+          name: string
+          email: string
+          company: string
+          phone: string
+          service: string
+          message: string
+          source_page: string | null
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          name: string
+          email: string
+          company: string
+          phone: string
+          service: string
+          message: string
+          source_page?: string | null
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          name?: string
+          email?: string
+          company?: string
+          phone?: string
+          service?: string
+          message?: string
+          source_page?: string | null
+        }
+        Relationships: []
+      }
+      creator_applications: {
+        Row: {
+          id: string
+          created_at: string
+          full_name: string
+          email: string
+          phone: string
+          city: string
+          primary_platform: string
+          handle: string
+          profile_url: string | null
+          followers: string
+          niches: string[]
+          languages: string | null
+          rate_card: string | null
+          about: string | null
+        }
+        Insert: {
+          id?: string
+          created_at?: string
+          full_name: string
+          email: string
+          phone: string
+          city: string
+          primary_platform: string
+          handle: string
+          profile_url?: string | null
+          followers: string
+          niches?: string[]
+          languages?: string | null
+          rate_card?: string | null
+          about?: string | null
+        }
+        Update: {
+          id?: string
+          created_at?: string
+          full_name?: string
+          email?: string
+          phone?: string
+          city?: string
+          primary_platform?: string
+          handle?: string
+          profile_url?: string | null
+          followers?: string
+          niches?: string[]
+          languages?: string | null
+          rate_card?: string | null
+          about?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

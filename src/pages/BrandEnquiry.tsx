@@ -6,13 +6,14 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, ArrowLeft, CheckCircle, Upload, Building, Mail, Phone, Globe, Calendar, DollarSign, Target, FileText } from "lucide-react";
 import { z } from "zod";
-import AnimatedBackground from "@/components/AnimatedBackground";
+import { toast } from "sonner";
+import { submitBrandEnquiry } from "@/lib/leads";
 import { brandEnquirySchema, type BrandEnquiryFormData } from "@/components/FormValidation";
 
 const BrandEnquiry = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [errors, setErrors] = useState<Partial<BrandEnquiryFormData>>({});
+  const [errors, setErrors] = useState<Partial<Record<keyof BrandEnquiryFormData, string>>>({});
   const [formData, setFormData] = useState<BrandEnquiryFormData>({
     // Company Info
     companyName: "",
@@ -57,11 +58,75 @@ const BrandEnquiry = () => {
     }));
   };
 
-  const handleSubmit = () => {
-    setIsSubmitted(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Fields validated before leaving each step.
+  const stepFields: Record<number, (keyof BrandEnquiryFormData)[]> = {
+    1: ["companyName", "website", "industry", "companySize"],
+    2: ["fullName", "position", "email", "phone"],
+    3: ["services", "budget", "timeline"],
+    4: ["challenges", "goals", "currentMarketing"],
+    5: ["additionalInfo", "hearAboutUs"],
+  };
+
+  const collectErrors = (fields: (keyof BrandEnquiryFormData)[]) => {
+    const result = brandEnquirySchema.safeParse(formData);
+    const found: Partial<Record<keyof BrandEnquiryFormData, string>> = {};
+    if (!result.success) {
+      result.error.errors.forEach((err) => {
+        const key = err.path[0] as keyof BrandEnquiryFormData;
+        if (fields.includes(key) && !found[key]) found[key] = err.message;
+      });
+    }
+    return found;
+  };
+
+  const validateStep = (step: number) => {
+    const found = collectErrors(stepFields[step]);
+    setErrors(found);
+    return Object.keys(found).length === 0;
+  };
+
+  const handleSubmit = async () => {
+    // Re-check every step; jump back to the first one with a problem.
+    for (let step = 1; step <= totalSteps; step++) {
+      if (!validateStep(step)) {
+        setCurrentStep(step);
+        return;
+      }
+    }
+    const d = brandEnquirySchema.parse(formData) as Required<BrandEnquiryFormData>;
+    setSubmitting(true);
+    try {
+      await submitBrandEnquiry({
+        company_name: d.companyName,
+        website: d.website || null,
+        industry: d.industry,
+        company_size: d.companySize,
+        full_name: d.fullName,
+        email: d.email,
+        phone: d.phone,
+        position: d.position,
+        services: d.services,
+        budget: d.budget,
+        timeline: d.timeline,
+        challenges: d.challenges,
+        goals: d.goals,
+        current_marketing: d.currentMarketing,
+        additional_info: d.additionalInfo || null,
+        hear_about_us: d.hearAboutUs,
+      });
+      setIsSubmitted(true);
+      window.scrollTo({ top: 0 });
+    } catch {
+      toast.error("Couldn't submit your enquiry", { description: "Please try again, or email us at hello@blueprynt.com." });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const nextStep = () => {
+    if (!validateStep(currentStep)) return;
     if (currentStep < totalSteps) setCurrentStep(currentStep + 1);
   };
 
@@ -70,11 +135,12 @@ const BrandEnquiry = () => {
   };
 
   const services = [
-    "Landing Pages",
-    "SEO/AEO", 
-    "AI Agents",
+    "AI Video Creation",
     "Influencer Marketing",
-    "Social Ads",
+    "Performance Marketing & Ads",
+    "SEO/AEO",
+    "Websites & Landing Pages",
+    "Automation & AI Agents",
     "Full Marketing Stack"
   ];
 
@@ -97,7 +163,7 @@ const BrandEnquiry = () => {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen pt-24 bg-background flex items-center justify-center">
+      <div className="min-h-screen pt-32 bg-background flex items-center justify-center">
         <div className="container mx-auto px-6">
           <div className="max-w-2xl mx-auto text-center animate-scale-in">
             <div className="relative mb-8">
@@ -110,17 +176,17 @@ const BrandEnquiry = () => {
               <div className="absolute -bottom-2 left-8 w-4 h-4 bg-cyan rounded-sm animate-float opacity-50" style={{ animationDelay: "1s" }} />
             </div>
             
-            <h1 className="font-poppins font-bold text-4xl md:text-5xl mb-6 text-foreground">
-              Your Blueprint is in Motion
+            <h1 className="font-display font-light text-4xl md:text-5xl mb-6 text-foreground">
+              Your BLUEPRYNT is in motion
             </h1>
             
             <p className="font-inter text-xl text-muted-foreground mb-8 leading-relaxed">
               Thank you for sharing your vision with us! Our team is already reviewing your 
-              requirements and will get back to you within 24 hours with a custom blueprint.
+              requirements and will get back to you within 24 hours with a custom BLUEPRYNT.
             </p>
             
             <div className="bg-card border border-border rounded-xl p-6 mb-8">
-              <h3 className="font-poppins font-semibold text-lg text-foreground mb-4">
+              <h3 className="font-display font-normal text-lg text-foreground mb-4">
                 What happens next?
               </h3>
               <div className="space-y-3 text-left">
@@ -134,7 +200,7 @@ const BrandEnquiry = () => {
                   <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3">
                     <span className="text-xs font-bold text-primary-foreground">2</span>
                   </div>
-                  <span className="font-inter text-muted-foreground">Custom blueprint presentation</span>
+                  <span className="font-inter text-muted-foreground">Custom BLUEPRYNT presentation</span>
                 </div>
                 <div className="flex items-center">
                   <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3">
@@ -161,14 +227,13 @@ const BrandEnquiry = () => {
   }
 
   return (
-    <div className="min-h-screen pt-24 bg-background relative">
-      <AnimatedBackground />
+    <div className="min-h-screen pt-32 bg-background relative overflow-hidden">
       {/* Header */}
-      <section className="py-8 bg-gradient-hero">
+      <section className="relative py-8">
         <div className="container mx-auto px-6">
           <div className="max-w-3xl mx-auto text-center">
-            <h1 className="font-poppins font-bold text-4xl md:text-5xl mb-4 text-foreground">
-              Start Your Blueprint
+            <h1 className="font-display font-light tracking-[-0.045em] text-5xl md:text-7xl mb-4 text-foreground">
+              Start your BLUEPRYNT
             </h1>
             <p className="font-inter text-lg text-muted-foreground mb-6">
               Tell us about your vision, and we'll craft a custom strategy to bring it to life.
@@ -217,7 +282,7 @@ const BrandEnquiry = () => {
                 <div className="space-y-6 animate-fade-in">
                   <div className="text-center mb-8">
                     <Building className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h2 className="font-poppins font-bold text-2xl text-foreground mb-2">
+                    <h2 className="font-display font-light text-2xl text-foreground mb-2">
                       Company Information
                     </h2>
                     <p className="font-inter text-muted-foreground">
@@ -290,7 +355,7 @@ const BrandEnquiry = () => {
                 <div className="space-y-6 animate-fade-in">
                   <div className="text-center mb-8">
                     <Mail className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h2 className="font-poppins font-bold text-2xl text-foreground mb-2">
+                    <h2 className="font-display font-light text-2xl text-foreground mb-2">
                       Contact Information
                     </h2>
                     <p className="font-inter text-muted-foreground">
@@ -357,7 +422,7 @@ const BrandEnquiry = () => {
                 <div className="space-y-6 animate-fade-in">
                   <div className="text-center mb-8">
                     <Target className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h2 className="font-poppins font-bold text-2xl text-foreground mb-2">
+                    <h2 className="font-display font-light text-2xl text-foreground mb-2">
                       Services & Investment
                     </h2>
                     <p className="font-inter text-muted-foreground">
@@ -424,7 +489,7 @@ const BrandEnquiry = () => {
                 <div className="space-y-6 animate-fade-in">
                   <div className="text-center mb-8">
                     <Target className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h2 className="font-poppins font-bold text-2xl text-foreground mb-2">
+                    <h2 className="font-display font-light text-2xl text-foreground mb-2">
                       Challenges & Goals
                     </h2>
                     <p className="font-inter text-muted-foreground">
@@ -480,7 +545,7 @@ const BrandEnquiry = () => {
                 <div className="space-y-6 animate-fade-in">
                   <div className="text-center mb-8">
                     <FileText className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h2 className="font-poppins font-bold text-2xl text-foreground mb-2">
+                    <h2 className="font-display font-light text-2xl text-foreground mb-2">
                       Final Details
                     </h2>
                     <p className="font-inter text-muted-foreground">
@@ -537,6 +602,17 @@ const BrandEnquiry = () => {
                 </div>
               )}
 
+              {Object.keys(errors).length > 0 && (
+                <div role="alert" className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+                  <p className="font-medium text-red-200">Please check these fields:</p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5">
+                    {Object.values(errors).map((msg) => (
+                      <li key={String(msg)}>{String(msg)}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {/* Navigation Buttons */}
               <div className="flex justify-between mt-8 pt-6 border-t border-border">
                 <Button
@@ -553,9 +629,10 @@ const BrandEnquiry = () => {
                   <Button
                     variant="hero"
                     onClick={handleSubmit}
+                    disabled={submitting}
                     className="flex items-center"
                   >
-                    Submit Blueprint
+                    {submitting ? "Submitting…" : "Submit enquiry"}
                     <CheckCircle className="w-4 h-4 ml-2" />
                   </Button>
                 ) : (

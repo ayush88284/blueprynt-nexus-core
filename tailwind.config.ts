@@ -14,11 +14,12 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Outfit', 'Inter', 'sans-serif'],
-        poppins: ['Poppins', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
-        outfit: ['Outfit', 'sans-serif'],
-        grotesk: ['Space Grotesk', 'sans-serif'],
+        sans: ['Archivo', 'system-ui', 'sans-serif'],
+        poppins: ['Archivo', 'system-ui', 'sans-serif'],
+        inter: ['Archivo', 'system-ui', 'sans-serif'],
+        grotesk: ['Fragment Mono', 'ui-monospace', 'monospace'],
+        display: ['Archivo', 'system-ui', 'sans-serif'],
+        mono: ['Fragment Mono', 'ui-monospace', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -108,6 +109,18 @@ export default {
           "0%": { transform: "scale(0.9)", opacity: "0" },
           "100%": { transform: "scale(1)", opacity: "1" },
         },
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
+        "spin-slow": {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" },
+        },
+        "beam": {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(400%)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -119,6 +132,9 @@ export default {
         "glow-pulse": "glow-pulse 2s ease-in-out infinite",
         "grid-draw": "grid-draw 2s ease-in-out",
         "scale-in": "scale-in 0.3s ease-out",
+        marquee: "marquee var(--marquee-duration, 40s) linear infinite",
+        "spin-slow": "spin-slow 24s linear infinite",
+        beam: "beam 3.5s ease-in-out infinite",
       },
     },
   },

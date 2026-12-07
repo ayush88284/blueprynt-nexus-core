@@ -2,66 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
-/* BluePrynt Design System - Premium Dark Theme with Cyan/Blue Gradients */
+/*
+ * BLUEPRYNT design system
+ * Near-black "ink" sections alternate with warm "paper" sections (.theme-light).
+ * One brand blue, used sparingly. Surfaces are muted, painterly gradients with grain.
+ */
 
 @layer base {
   :root {
-    /* Core Brand Colors */
-    --background: 220 50% 5%;          /* Near-black navy #0B0F19 */
-    --foreground: 210 40% 98%;         /* Pure white text */
-    
-    /* Primary Brand - Vibrant Blue Gradient */
-    --primary: 210 100% 53%;           /* #0EA5FF - vibrant blue */
-    --primary-dark: 221 83% 53%;       /* #3B82F6 - deeper blue */
-    --primary-foreground: 220 50% 5%;  /* Dark text on bright buttons */
-    
-    /* Cyan Accent & Glow */
-    --cyan: 188 100% 50%;              /* #00E5FF - neon cyan */
-    --cyan-glow: 188 100% 50%;         /* Same cyan for glows */
-    
-    /* Surface Colors */
-    --card: 220 45% 8%;                /* Slightly lighter than background */
-    --card-hover: 220 40% 12%;         /* Card hover state */
-    --card-foreground: 210 40% 98%;
-    
-    /* Subtle Grays */
-    --muted: 220 35% 15%;              /* Subtle backgrounds */
-    --muted-foreground: 220 15% 65%;   /* Muted text */
-    
-    /* Interactive Elements */
-    --border: 220 30% 18%;             /* Subtle borders */
-    --border-bright: 188 80% 35%;      /* Bright cyan borders */
-    --input: 220 35% 12%;              /* Input backgrounds */
-    --ring: 188 100% 50%;              /* Focus rings - cyan */
-    
-    /* Blueprint Grid */
-    --grid-line: 210 100% 53%;         /* Blue grid lines */
-    --grid-opacity: 0.1;               /* Subtle grid overlay */
-    
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(210 100% 53%), hsl(221 83% 53%));
-    --gradient-cyan: linear-gradient(135deg, hsl(188 100% 50%), hsl(210 100% 53%));
-    --gradient-hero: linear-gradient(135deg, hsl(220 50% 5%) 0%, hsl(220 45% 8%) 50%, hsl(220 50% 5%) 100%);
-    
-    /* Shadows & Glows */
-    --shadow-glow: 0 0 40px hsl(188 100% 50% / 0.3);
-    --shadow-blue: 0 10px 30px hsl(210 100% 53% / 0.2);
-    --shadow-card: 0 8px 30px hsl(220 50% 5% / 0.6);
-    
-    /* Spacing & Radius */
+    --background: 228 14% 5%;          /* #0b0c0f ink */
+    --foreground: 45 20% 95%;          /* #f5f3ee */
+
+    --primary: 221 100% 60%;           /* #3370ff brand blue */
+    --primary-dark: 224 76% 42%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Kept for older components: now a soft brand blue, not neon cyan. */
+    --cyan: 218 100% 74%;
+    --cyan-glow: 218 100% 74%;
+
+    --card: 230 12% 8%;
+    --card-hover: 230 11% 11%;
+    --card-foreground: 45 20% 95%;
+
+    --muted: 230 10% 13%;
+    --muted-foreground: 40 5% 60%;
+
+    --border: 230 9% 15%;
+    --border-bright: 221 50% 45%;
+    --input: 230 10% 10%;
+    --ring: 221 100% 60%;
+
+    --grid-line: 220 30% 70%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(221 100% 60%), hsl(224 76% 42%));
+    --gradient-cyan: linear-gradient(135deg, hsl(221 100% 64%), hsl(224 76% 46%));
+    --gradient-hero: linear-gradient(180deg, hsl(228 14% 5%), hsl(230 12% 7%));
+
+    --shadow-glow: 0 12px 40px hsl(221 100% 60% / 0.18);
+    --shadow-blue: 0 10px 30px hsl(221 100% 60% / 0.15);
+    --shadow-card: 0 1px 0 hsl(0 0% 100% / 0.04) inset, 0 24px 60px -24px hsl(228 30% 2% / 0.8);
+
     --radius: 0.75rem;
     --radius-large: 1.25rem;
-    
-    /* Animations */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-glow: box-shadow 0.3s ease, transform 0.2s ease;
   }
-  
-  /* Cube Animation Variables */
-  .cube-float {
-    --cube-size: 60px;
-    --float-distance: 20px;
-    --rotation-speed: 8s;
+
+  .theme-light {
+    --background: 45 18% 95%;          /* #f5f4f0 paper */
+    --foreground: 228 14% 7%;
+    --card: 45 10% 91%;                /* #ebeae5 tile */
+    --card-hover: 45 9% 88%;
+    --card-foreground: 228 14% 7%;
+    --muted: 45 8% 88%;
+    --muted-foreground: 228 5% 40%;
+    --border: 45 7% 84%;
+    --input: 45 12% 97%;
+    --grid-line: 228 20% 30%;
+    --cyan: 221 100% 52%;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
   }
 }
 
@@ -73,8 +72,81 @@
   body {
     @apply bg-background text-foreground font-inter antialiased;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-poppins;
+    @apply font-display;
+    letter-spacing: -0.035em;
+  }
+
+  /* Archivo set slightly wide for display type, like lettering on a drawing. */
+  .font-display { font-stretch: 112%; }
+
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: hidden; }
+
+  ::selection { background: hsl(221 100% 60% / 0.3); }
+}
+
+@layer utilities {
+  /* Kept name for older components; now a calm brand blue, not a rainbow. */
+  .text-gradient { color: hsl(var(--cyan)); }
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px hsl(var(--foreground) / 0.18);
+  }
+  .glass {
+    background: hsl(230 12% 10% / 0.6);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid hsl(0 0% 100% / 0.08);
+  }
+  .bp-grid {
+    background-image:
+      linear-gradient(hsl(var(--grid-line) / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--grid-line) / 0.06) 1px, transparent 1px);
+    background-size: 96px 96px;
+  }
+  .mask-fade-y { mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent); }
+  .mask-fade-x { mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent); }
+  .mask-radial { mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%); }
+
+  /* Painterly surfaces: soft light leak over a deep base, finished with grain. */
+  .paint { position: relative; isolation: isolate; color: #f5f3ee; }
+  .paint::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.14;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .paint-navy   { background: radial-gradient(110% 80% at 15% 0%, #4a6797 0%, transparent 55%), linear-gradient(165deg, #1d2a45 0%, #0b101b 100%); }
+  .paint-plum   { background: radial-gradient(110% 80% at 30% 0%, #7d4f73 0%, transparent 55%), linear-gradient(165deg, #3a2235 0%, #130b12 100%); }
+  .paint-forest { background: radial-gradient(110% 80% at 25% 0%, #5f7f65 0%, transparent 55%), linear-gradient(165deg, #253a2d 0%, #0b130e 100%); }
+  .paint-bronze { background: radial-gradient(110% 80% at 25% 0%, #a57b52 0%, transparent 55%), linear-gradient(165deg, #4a3220 0%, #150e08 100%); }
+  .paint-ocean  { background: radial-gradient(110% 80% at 80% 0%, #6fa3c2 0%, transparent 55%), linear-gradient(165deg, #1b4256 0%, #08151c 100%); }
+  .paint-dusk   { background: radial-gradient(90% 70% at 10% 0%, #d8ad6d 0%, transparent 55%), radial-gradient(90% 80% at 100% 30%, #2d5aa8 0%, transparent 60%), linear-gradient(170deg, #4a5468 0%, #20180f 100%); }
+  .paint-indigo { background: radial-gradient(110% 80% at 50% 0%, #6b7fe0 0%, transparent 55%), linear-gradient(165deg, #26307a 0%, #0b0e24 100%); }
+  .paint-ink    { background: radial-gradient(90% 70% at 50% 0%, #2a3550 0%, transparent 60%), linear-gradient(180deg, #11131a 0%, #0b0c0f 100%); }
+
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

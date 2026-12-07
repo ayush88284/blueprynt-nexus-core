@@ -1,0 +1,145 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"cta","type":"string","label":"Call to action","default":"Explore our projects"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #052522; --line: #9ff0d8; --cream: #f6efe0; --gold: #e2c27a; --deep: #031916; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Inter", sans-serif; color: var(--cream); }
+
+      #bg { position: absolute; inset: 0; background: radial-gradient(100% 70% at 50% 40%, #0b3b35 0%, var(--ground) 60%, var(--deep) 100%); }
+      #grid { position: absolute; inset: 0; opacity: 0.22;
+        background-image: linear-gradient(rgba(159,240,216,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(159,240,216,0.35) 1px, transparent 1px),
+                          linear-gradient(rgba(159,240,216,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(159,240,216,0.18) 1px, transparent 1px);
+        background-size: 135px 135px, 135px 135px, 27px 27px, 27px 27px; }
+
+      #eyebrow { position: absolute; left: 120px; right: 120px; top: 300px; text-align: center; font-size: 32px; letter-spacing: 0.42em; padding-left: 0.42em; color: var(--line); font-weight: 600; }
+
+      #drawing { position: absolute; left: 140px; top: 420px; width: 800px; height: 900px; }
+      #drawing svg { width: 100%; height: 100%; overflow: visible; }
+      .ln { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: square; }
+      .ln.thin { stroke-width: 1.5; stroke-dasharray: none; opacity: 0.7; }
+      #fill rect.wall { fill: url(#wallgrad); }
+      #fill rect.win { fill: #f9d891; }
+      #dims { font-family: "Space Mono", monospace; font-size: 28px; fill: var(--line); }
+
+      #lines { position: absolute; left: 120px; right: 120px; top: 1380px; text-align: center; }
+      #lines div { font-family: "EB Garamond", serif; font-size: 80px; line-height: 1.12; }
+      #lines div span { display: inline-block; }
+      #lines em { color: var(--gold); }
+
+      #end { position: absolute; left: 120px; right: 120px; top: 1360px; text-align: center; }
+      #end-word { font-size: 66px; font-weight: 700; letter-spacing: 0.22em; padding-left: 0.22em; }
+      #end-tag { margin-top: 18px; font-family: "EB Garamond", serif; font-style: italic; font-size: 64px; color: var(--gold); }
+      #end-cta { display: inline-flex; margin-top: 48px; padding: 28px 56px; border-radius: 999px; border: 2px solid var(--line); font-size: 36px; font-weight: 600; color: var(--line); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920" data-fps="30">
+      <div id="bg-layer" class="clip" data-start="0" data-duration="10" data-track-index="0" data-layout-ignore style="position:absolute;inset:0">
+        <div id="bg"></div>
+        <div id="grid"></div>
+      </div>
+
+      <div id="eyebrow" class="clip" data-start="0" data-duration="10" data-track-index="1" style="z-index:2"><span id="eyebrow-text" style="display:inline-block">SURAJ DEVELOPERS</span></div>
+
+      <div id="drawing" class="clip" data-start="0" data-duration="10" data-track-index="2" data-layout-allow-overflow style="z-index:2">
+        <svg id="plan" viewBox="0 0 800 900">
+          <defs>
+            <linearGradient id="wallgrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f6efe0" />
+              <stop offset="1" stop-color="#d9cdb2" />
+            </linearGradient>
+          </defs>
+          <g id="fill" opacity="0">
+            <rect class="wall" x="100" y="160" width="600" height="700" />
+            <polygon points="80,160 400,40 720,160" fill="#0f5c50" />
+            <g id="fill-wins"></g>
+            <rect x="350" y="740" width="100" height="120" fill="#0f5c50" />
+          </g>
+          <g id="strokes">
+            <path class="ln" pathLength="1" d="M100 860 V160 H700 V860 Z" />
+            <path class="ln" pathLength="1" d="M80 160 L400 40 L720 160" />
+            <path class="ln" pathLength="1" d="M100 300 H700 M100 440 H700 M100 580 H700 M100 720 H700" />
+            <path class="ln" pathLength="1" d="M350 860 V740 H450 V860" />
+            <path class="ln" pathLength="1" d="M20 860 H780" />
+            <g id="win-strokes"></g>
+          </g>
+          <g id="dims" opacity="0">
+            <path class="ln thin" d="M100 900 H700 M100 890 V910 M700 890 V910" />
+            <text x="400" y="890" text-anchor="middle">24.0 m</text>
+            <path class="ln thin" d="M750 160 V860 M740 160 H760 M740 860 H760" />
+            <text x="770" y="520" transform="rotate(90 770 520)" text-anchor="middle">G + 4</text>
+          </g>
+        </svg>
+      </div>
+
+      <div id="lines" class="clip" data-start="3.9" data-duration="3.4" data-track-index="3" style="z-index:3">
+        <div><span>Planned</span> <span>with</span> <span>care.</span></div>
+        <div><span>Built</span> <span>to</span> <span>last.</span></div>
+        <div><span><em>Delivered</em></span> <span><em>with</em></span> <span><em>trust.</em></span></div>
+      </div>
+
+      <div id="end" class="clip" data-start="7.3" data-duration="2.7" data-track-index="3" style="z-index:3">
+        <div id="end-word">SURAJ DEVELOPERS</div>
+        <div id="end-tag">Homes built on trust.</div>
+        <div id="end-cta"><span data-var-text="cta">Explore our projects</span>&nbsp;→</div>
+      </div>
+    </div>
+
+    <script>
+      // Window grid: four storeys of three windows. Built once at load, deterministic.
+      const NS = "http://www.w3.org/2000/svg";
+      const winFill = document.getElementById("fill-wins");
+      const winStroke = document.getElementById("win-strokes");
+      [180, 320, 460, 600].forEach((y) => {
+        [160, 350, 540].forEach((x) => {
+          const r = document.createElementNS(NS, "rect");
+          r.setAttribute("x", x); r.setAttribute("y", y + 20); r.setAttribute("width", 100); r.setAttribute("height", 90);
+          r.setAttribute("class", "win"); winFill.appendChild(r);
+          const p = document.createElementNS(NS, "path");
+          p.setAttribute("class", "ln win-ln"); p.setAttribute("pathLength", "1");
+          p.setAttribute("d", `M${x} ${y + 20} h100 v90 h-100 Z M${x + 50} ${y + 20} v90`);
+          winStroke.appendChild(p);
+        });
+      });
+
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#eyebrow-text", { opacity: 0.5, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "power2.out" }, 0);
+
+      // Draw the elevation.
+      const main = gsap.utils.toArray("#strokes > path");
+      tl.fromTo(main, { strokeDasharray: 1, strokeDashoffset: 0.75 }, { strokeDashoffset: 0, duration: 1.4, stagger: 0.18, ease: "power2.inOut" }, 0);
+      tl.fromTo(".win-ln", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, stagger: 0.06, ease: "power2.out" }, 1.0);
+      tl.fromTo("#dims", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 1.9);
+
+      // Blueprint becomes building: fill floods in, windows light up floor by floor.
+      tl.fromTo("#fill", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.inOut" }, 2.7);
+      tl.fromTo("#fill-wins rect", { opacity: 0.15 }, { opacity: 1, duration: 0.3, stagger: { each: 0.05, from: "end" }, ease: "power2.out" }, 3.0);
+      tl.to("#strokes, #dims", { opacity: 0.25, duration: 0.6, ease: "power2.inOut" }, 2.8);
+      tl.fromTo("#drawing", { y: 0, scale: 1 }, { y: -40, scale: 0.92, duration: 0.8, ease: "power3.inOut" }, 3.4);
+
+      // Three lines, grey to ink per word.
+      tl.fromTo("#lines span", { opacity: 0.12 }, { opacity: 1, duration: 0.2, stagger: 0.09, ease: "power1.out" }, 4.0);
+      tl.to("#lines span", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.02, ease: "power2.in" }, 7.05);
+
+      // End card.
+      tl.to("#eyebrow-text", { opacity: 0, duration: 0.3, ease: "power2.in" }, 7.0);
+      tl.fromTo("#end-word", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, 7.35);
+      tl.fromTo("#end-tag", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 7.5);
+      tl.fromTo("#end-cta", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 7.7);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
