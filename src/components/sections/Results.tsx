@@ -29,13 +29,13 @@ export const CaseStudyCard = ({ study }: { study: CaseStudy; featured?: boolean 
       <ClientLogo slug={study.clientSlug} name={study.client} className="text-xl font-normal text-white md:text-2xl" />
       <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/60">{study.category}</span>
     </div>
-    <Metric value={study.metrics[0].value} className="mt-10 block font-display text-7xl font-light tracking-[-0.05em] md:text-8xl" />
+    <Metric value={study.metrics[0].value} className="mt-8 block font-display text-6xl font-light tracking-[-0.05em] sm:text-7xl md:mt-10 md:text-8xl" />
     <p className="mt-2 text-lg text-white/85">{study.metrics[0].label}</p>
     <p className="mt-4 text-[15px] leading-relaxed text-white/65">{study.description}</p>
-    <div className="mt-auto grid grid-cols-3 gap-4 border-t border-white/15 pt-5">
+    <div className="mt-auto grid grid-cols-3 gap-3 border-t border-white/15 pt-5 sm:gap-4">
       {study.metrics.slice(1).map((m) => (
         <div key={m.label}>
-          <Metric value={m.value} className="block font-display text-2xl font-light" />
+          <Metric value={m.value} className="block font-display text-xl font-light sm:text-2xl" />
           <span className="mt-1 block text-xs text-white/55">{m.label}</span>
         </div>
       ))}
@@ -47,12 +47,12 @@ export const CaseStudyCard = ({ study }: { study: CaseStudy; featured?: boolean 
 export const StatsBand = ({ light = false }: { light?: boolean }) => (
   <div className={cn("grid grid-cols-2 border-t lg:grid-cols-4", light ? "border-border" : "border-white/10")}>
     {stats.map((s, i) => (
-      <div key={s.label} className={cn("py-8 pr-6 md:py-10", i > 0 && "lg:border-l lg:pl-8", light ? "border-border" : "border-white/10")}>
+      <div key={s.label} className={cn("min-w-0 py-8 pr-4 md:py-10 md:pr-6", i > 0 && "lg:border-l lg:pl-8", light ? "border-border" : "border-white/10")}>
         <CountUp
           value={s.value}
           decimals={s.decimals}
           suffix={s.suffix}
-          className="block font-display text-6xl font-light tracking-[-0.05em] md:text-7xl"
+          className="block font-display text-[clamp(2.5rem,11vw,3.75rem)] font-light tracking-[-0.05em] md:text-7xl"
         />
         <span className="mt-2 block font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{s.label}</span>
       </div>
@@ -63,15 +63,17 @@ export const StatsBand = ({ light = false }: { light?: boolean }) => (
 const BentoCard = ({ study, big = false }: { study: CaseStudy; big?: boolean }) => (
   <Link
     to="/work"
-    className={cn("paint group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] p-7 md:p-9", study.paint, big ? "min-h-[560px]" : "min-h-[340px]")}
+    className={cn("paint group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] p-7 md:p-9", study.paint, big ? "min-h-[420px] md:min-h-[560px]" : "min-h-[300px] md:min-h-[340px]")}
   >
     <ArrowUpRight className="absolute right-6 top-6 h-5 w-5 text-white/70 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
     <div className="mt-auto">
       <Metric
         value={study.metrics[0].value}
-        className={cn("block font-display font-light tracking-[-0.05em]", big ? "text-[7rem] leading-none md:text-[10rem]" : "text-6xl md:text-7xl")}
+        className={cn("block font-display font-light tracking-[-0.05em]", big
+            ? "text-[4.5rem] leading-none sm:text-[7rem] md:text-[10rem] lg:text-[6rem] xl:text-[8rem] 2xl:text-[9rem]"
+            : "text-6xl md:text-7xl lg:text-[3.25rem] xl:text-7xl")}
       />
-      <p className={cn("mt-3 text-white/90", big ? "text-2xl" : "text-lg")}>{study.metrics[0].label}</p>
+      <p className={cn("mt-3 text-white/90", big ? "text-xl md:text-2xl" : "text-lg")}>{study.metrics[0].label}</p>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-white/60">{study.description}</p>
       <p className="mt-5 text-xl font-medium">{study.client}</p>
     </div>
@@ -90,7 +92,7 @@ const Results = () => {
           </Link>
         </div>
 
-        <Stagger className="mt-14 grid gap-4 lg:grid-cols-[1.45fr_1fr_1fr]">
+        <Stagger className="mt-10 grid grid-cols-1 gap-4 md:mt-14 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <StaggerItem className="lg:row-span-2">
             <BentoCard study={hero} big />
           </StaggerItem>
@@ -100,15 +102,15 @@ const Results = () => {
             </StaggerItem>
           ))}
           <StaggerItem>
-            <Link to="/brand-enquiry" className="paint paint-indigo group flex h-full min-h-[340px] flex-col rounded-[1.25rem] p-7 md:p-9">
+            <Link to="/brand-enquiry" className="paint paint-indigo group flex h-full min-h-[300px] flex-col rounded-[1.25rem] p-7 md:min-h-[340px] md:p-9">
               <ArrowUpRight className="ml-auto h-5 w-5 text-white/70" />
               <div className="mt-auto">
-                <p className="font-display text-6xl font-light tracking-[-0.05em] md:text-7xl">You next</p>
+                <p className="font-display text-6xl font-light tracking-[-0.05em] md:text-7xl lg:text-[3.25rem] xl:text-7xl">You next</p>
                 <p className="mt-3 text-lg text-white/90">Your brand, your numbers.</p>
                 <p className="mt-2 text-sm leading-relaxed text-white/60">
                   Tell us the goal. We'll come back within 24 hours with a plan to hit it.
                 </p>
-                <p className="mt-5 inline-flex items-center gap-2 text-xl font-medium">
+                <p className="mt-5 inline-flex items-center gap-2 text-lg font-medium md:text-xl">
                   Start your BLUEPRYNT <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </p>
               </div>

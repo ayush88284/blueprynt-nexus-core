@@ -117,14 +117,14 @@ const Blog = () => {
   };
 
   return (
-    <div className="min-h-screen pt-32 bg-background">
+    <div className="min-h-screen pt-28 md:pt-32 bg-background">
       {/* Hero Section */}
-      <section className="relative overflow-hidden py-20">
+      <section className="relative overflow-hidden py-14 md:py-20">
         <div className="container relative mx-auto px-6 text-center">
-          <h1 className="font-display font-light tracking-[-0.045em] text-5xl md:text-7xl mb-6 text-foreground">
+          <h1 className="font-display font-light tracking-[-0.045em] text-[clamp(2.5rem,11vw,3rem)] leading-[1.02] md:text-7xl mb-6 text-foreground">
             Insights from <span className="opacity-40">BLUEPRYNT</span>
           </h1>
-          <p className="font-inter text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
+          <p className="font-inter text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
             Deep dives into marketing strategies, case studies, and industry insights 
             from the architects of digital transformation.
           </p>
@@ -145,14 +145,14 @@ const Blog = () => {
       {/* Categories */}
       <section className="py-8 bg-card border-b border-border">
         <div className="container mx-auto px-6">
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:justify-center md:gap-4 md:overflow-visible md:px-0 md:pb-0">
             {categories.map((category) => {
               const IconComponent = getCategoryIcon(category.id);
               return (
                 <button
                   key={category.id}
                   onClick={() => setSelectedCategory(category.id)}
-                  className={`flex items-center px-4 py-2 rounded-lg transition-all duration-300 ${
+                  className={`flex shrink-0 items-center whitespace-nowrap px-3 py-2 text-sm md:px-4 md:text-base rounded-lg transition-all duration-300 ${
                     selectedCategory === category.id
                       ? "bg-primary text-primary-foreground shadow-glow"
                       : "bg-background border border-border hover:border-border-bright text-foreground"
@@ -178,14 +178,14 @@ const Blog = () => {
       </section>
 
       {/* Featured Post */}
-      <section className="py-16">
+      <section className="py-12 md:py-16">
         <div className="container mx-auto px-6">
-          <h2 className="font-display font-light text-2xl mb-8 text-foreground">Featured Article</h2>
+          <h2 className="font-display font-light text-2xl mb-6 md:mb-8 text-foreground">Featured Article</h2>
           
           <div className="bg-card border border-border rounded-xl overflow-hidden hover:shadow-card transition-all duration-500 group">
-            <div className="grid lg:grid-cols-2">
+            <div className="grid grid-cols-1 lg:grid-cols-2">
               {/* Image */}
-              <div className="relative h-64 lg:h-auto bg-gradient-to-br from-primary to-cyan">
+              <div className="relative h-48 sm:h-64 lg:h-auto bg-gradient-to-br from-primary to-cyan">
                 <div className="absolute inset-0 bg-gradient-primary opacity-80" />
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center text-white">
@@ -196,8 +196,8 @@ const Blog = () => {
               </div>
 
               {/* Content */}
-              <div className="p-8 lg:p-12">
-                <div className="flex items-center gap-2 mb-4">
+              <div className="min-w-0 p-6 sm:p-8 lg:p-12">
+                <div className="flex flex-wrap items-center gap-2 mb-4">
                   <Badge variant="secondary">{featuredPost.category}</Badge>
                   {featuredPost.tags.map((tag) => (
                     <Badge key={tag} variant="outline" className="text-xs">
@@ -223,7 +223,7 @@ const Blog = () => {
                       <p className="font-inter font-medium text-foreground text-sm">
                         {featuredPost.author}
                       </p>
-                      <div className="flex items-center text-muted-foreground text-xs">
+                      <div className="flex flex-wrap items-center text-muted-foreground text-xs">
                         <Calendar className="w-3 h-3 mr-1" />
                         {featuredPost.date}
                         <Clock className="w-3 h-3 ml-3 mr-1" />
@@ -244,16 +244,16 @@ const Blog = () => {
       </section>
 
       {/* Blog Posts Grid */}
-      <section className="py-16 bg-card">
+      <section className="py-12 md:py-16 bg-card">
         <div className="container mx-auto px-6">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-8">
             <h2 className="font-display font-light text-2xl text-foreground">Latest Articles</h2>
             <p className="font-inter text-muted-foreground">
               {filteredPosts.length} article{filteredPosts.length !== 1 ? 's' : ''} found
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
             {filteredPosts.map((post, index) => (
               <article
                 key={post.id}
@@ -296,7 +296,7 @@ const Blog = () => {
                   </div>
 
                   {/* Author & Meta */}
-                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground mb-4">
                     <div className="flex items-center">
                       <User className="w-3 h-3 mr-1" />
                       {post.author}
@@ -330,22 +330,23 @@ const Blog = () => {
       </section>
 
       {/* Newsletter Signup */}
-      <section className="py-24 bg-gradient-hero">
+      <section className="py-16 md:py-24 bg-gradient-hero">
         <div className="container mx-auto px-6 text-center">
-          <h2 className="font-display font-light text-4xl md:text-5xl mb-6 text-foreground">
+          <h2 className="font-display font-light text-3xl sm:text-4xl md:text-5xl mb-6 text-foreground">
             Stay Updated with BLUEPRYNT Insights
           </h2>
-          <p className="font-inter text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="font-inter text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
             Get the latest marketing strategies, case studies, and industry insights 
             delivered straight to your inbox.
           </p>
 
-          <div className="max-w-md mx-auto flex gap-4">
+          <div className="max-w-md mx-auto flex flex-col gap-3 sm:flex-row sm:gap-4">
             <Input
+              type="email"
               placeholder="Enter your email"
-              className="flex-1"
+              className="h-12 flex-1 sm:h-10"
             />
-            <Button variant="hero">
+            <Button variant="hero" className="h-12 sm:h-10">
               Subscribe
               <ArrowRight className="ml-2 w-4 h-4" />
             </Button>

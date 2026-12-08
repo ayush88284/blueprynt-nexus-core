@@ -110,13 +110,13 @@ const Navigation = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="fixed inset-0 z-[45] flex flex-col justify-center bg-[#0b0c0f] px-8 lg:hidden"
+            className="fixed inset-0 z-[45] flex flex-col overflow-y-auto bg-[#0b0c0f] px-6 pb-10 pt-28 sm:px-8 lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <div className="flex flex-col gap-1">
+            <div className="my-auto flex flex-col gap-1">
               {[{ name: "Home", path: "/" }, ...navItems, { name: "Contact", path: "/contact" }].map((item, i) => (
                 <motion.div
                   key={item.name}
@@ -127,7 +127,7 @@ const Navigation = () => {
                   <Link
                     to={item.path}
                     className={cn(
-                      "font-display text-5xl font-light tracking-tight",
+                      "block py-1 font-display text-[clamp(2.25rem,11vw,3rem)] font-light leading-tight tracking-tight",
                       location.pathname === item.path ? "text-white" : "text-white/50",
                     )}
                   >

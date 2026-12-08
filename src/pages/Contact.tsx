@@ -68,21 +68,21 @@ const Contact = () => {
       />
 
       <section className="theme-light py-20 md:py-28">
-        <div className="container mx-auto grid gap-10 px-6 lg:grid-cols-[0.85fr_1.15fr]">
-          <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
+        <div className="container mx-auto grid gap-10 px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <div className="grid min-w-0 content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
             {info.map((item, i) => (
               <Reveal key={item.title} delay={i * 0.06}>
-                <div className="flex h-full gap-5 rounded-2xl bg-card p-6">
+                <div className="flex h-full gap-4 rounded-2xl bg-card p-5 sm:gap-5 sm:p-6">
                   <item.icon className="mt-1 h-5 w-5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{item.title}</p>
                     {item.lines.map((l) =>
                       item.title === "Phone" ? (
-                        <a key={l} href={`tel:${l.replace(/\s/g, "")}`} className="mt-1.5 block text-lg hover:text-primary">
+                        <a key={l} href={`tel:${l.replace(/\s/g, "")}`} className="mt-1.5 block text-base [overflow-wrap:anywhere] hover:text-primary sm:text-lg">
                           {l}
                         </a>
                       ) : item.title === "Email" ? (
-                        <a key={l} href={`mailto:${l}`} className="mt-1.5 block text-lg hover:text-primary">
+                        <a key={l} href={`mailto:${l}`} className="mt-1.5 block text-base [overflow-wrap:anywhere] hover:text-primary sm:text-lg">
                           {l}
                         </a>
                       ) : (
@@ -98,7 +98,7 @@ const Contact = () => {
           </div>
 
           <Reveal delay={0.1}>
-            <form onSubmit={handleSubmit} className="rounded-[1.25rem] border border-border bg-background p-7 md:p-10" noValidate>
+            <form onSubmit={handleSubmit} className="rounded-[1.25rem] border border-border bg-background p-5 sm:p-7 md:p-10" noValidate>
               <h2 className="font-display text-3xl font-light tracking-[-0.03em] md:text-4xl">Send us a message</h2>
               <div className="mt-8 grid gap-5 md:grid-cols-2">
                 <Field label="Full name *" error={errors.name}>
@@ -111,7 +111,7 @@ const Contact = () => {
                   <input name="company" value={formData.company} onChange={handleInputChange} placeholder="Company name" className={fieldClass} autoComplete="organization" />
                 </Field>
                 <Field label="Phone *" error={errors.phone}>
-                  <input name="phone" value={formData.phone} onChange={handleInputChange} placeholder="+91" className={fieldClass} autoComplete="tel" />
+                  <input name="phone" type="tel" inputMode="tel" value={formData.phone} onChange={handleInputChange} placeholder="+91" className={fieldClass} autoComplete="tel" />
                 </Field>
               </div>
               <div className="mt-6">

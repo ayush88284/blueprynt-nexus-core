@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -227,44 +227,42 @@ const BrandEnquiry = () => {
   }
 
   return (
-    <div className="min-h-screen pt-32 bg-background relative overflow-hidden">
+    <div className="min-h-screen pt-28 md:pt-32 bg-background relative overflow-hidden">
       {/* Header */}
       <section className="relative py-8">
         <div className="container mx-auto px-6">
           <div className="max-w-3xl mx-auto text-center">
-            <h1 className="font-display font-light tracking-[-0.045em] text-5xl md:text-7xl mb-4 text-foreground">
+            <h1 className="font-display font-light tracking-[-0.045em] text-[clamp(2.5rem,11vw,3rem)] leading-[1.02] md:text-7xl mb-4 text-foreground">
               Start your BLUEPRYNT
             </h1>
             <p className="font-inter text-lg text-muted-foreground mb-6">
               Tell us about your vision, and we'll craft a custom strategy to bring it to life.
             </p>
             
-            {/* Progress Bar */}
-            <div className="flex items-center justify-center mb-6">
-              <div className="flex items-center space-x-2">
-                {Array.from({ length: totalSteps }, (_, i) => (
-                  <div key={i} className="flex items-center">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
-                      i + 1 <= currentStep 
-                        ? "bg-primary text-primary-foreground shadow-glow" 
-                        : "bg-muted text-muted-foreground"
-                    }`}>
-                      {i + 1 <= currentStep ? (
-                        <CheckCircle className="w-4 h-4" />
-                      ) : (
-                        <span className="text-xs font-bold">{i + 1}</span>
-                      )}
-                    </div>
-                    {i < totalSteps - 1 && (
-                      <div className={`w-12 h-0.5 mx-2 transition-all duration-300 ${
-                        i + 1 < currentStep ? "bg-primary" : "bg-muted"
-                      }`} />
+            {/* Progress bar: connectors flex so all five steps fit on a 320px screen. */}
+            <div className="mx-auto mb-6 flex w-full max-w-md items-center">
+              {Array.from({ length: totalSteps }, (_, i) => (
+                <Fragment key={i}>
+                  <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center transition-all duration-300 ${
+                    i + 1 <= currentStep
+                      ? "bg-primary text-primary-foreground shadow-glow"
+                      : "bg-muted text-muted-foreground"
+                  }`}>
+                    {i + 1 <= currentStep ? (
+                      <CheckCircle className="w-4 h-4" />
+                    ) : (
+                      <span className="text-xs font-bold">{i + 1}</span>
                     )}
                   </div>
-                ))}
-              </div>
+                  {i < totalSteps - 1 && (
+                    <div className={`h-0.5 flex-1 mx-1.5 sm:mx-2 transition-all duration-300 ${
+                      i + 1 < currentStep ? "bg-primary" : "bg-muted"
+                    }`} />
+                  )}
+                </Fragment>
+              ))}
             </div>
-            
+
             <p className="font-inter text-sm text-muted-foreground">
               Step {currentStep} of {totalSteps}
             </p>
@@ -273,10 +271,10 @@ const BrandEnquiry = () => {
       </section>
 
       {/* Form Content */}
-      <section className="py-12">
+      <section className="py-8 md:py-12">
         <div className="container mx-auto px-6">
           <div className="max-w-2xl mx-auto">
-            <div className="bg-card border border-border rounded-xl p-8">
+            <div className="bg-card border border-border rounded-xl p-5 sm:p-8">
               {/* Step 1: Company Information */}
               {currentStep === 1 && (
                 <div className="space-y-6 animate-fade-in">
@@ -363,7 +361,7 @@ const BrandEnquiry = () => {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <Label htmlFor="fullName">Full Name *</Label>
                       <Input
@@ -410,6 +408,9 @@ const BrandEnquiry = () => {
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       placeholder="+91 98765 43210"
                       className="mt-1"
                     />
@@ -432,7 +433,7 @@ const BrandEnquiry = () => {
 
                   <div>
                     <Label>Services Interested In *</Label>
-                    <div className="mt-2 grid grid-cols-2 gap-3">
+                    <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {services.map((service) => (
                         <button
                           key={service}
@@ -614,12 +615,12 @@ const BrandEnquiry = () => {
               )}
 
               {/* Navigation Buttons */}
-              <div className="flex justify-between mt-8 pt-6 border-t border-border">
+              <div className="flex justify-between gap-3 mt-8 pt-6 border-t border-border">
                 <Button
                   variant="outline"
                   onClick={prevStep}
                   disabled={currentStep === 1}
-                  className="flex items-center"
+                  className="flex flex-1 items-center sm:flex-none"
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Previous
@@ -630,7 +631,7 @@ const BrandEnquiry = () => {
                     variant="hero"
                     onClick={handleSubmit}
                     disabled={submitting}
-                    className="flex items-center"
+                    className="flex flex-1 items-center sm:flex-none"
                   >
                     {submitting ? "Submitting…" : "Submit enquiry"}
                     <CheckCircle className="w-4 h-4 ml-2" />
@@ -639,7 +640,7 @@ const BrandEnquiry = () => {
                   <Button
                     variant="default"
                     onClick={nextStep}
-                    className="flex items-center"
+                    className="flex flex-1 items-center sm:flex-none"
                   >
                     Next Step
                     <ArrowRight className="w-4 h-4 ml-2" />

@@ -130,7 +130,7 @@ const InfluencerRegister = () => {
 
           <Reveal>
             {done ? (
-              <div className="rounded-[1.25rem] border border-border bg-background p-10 md:p-14">
+              <div className="rounded-[1.25rem] border border-border bg-background p-7 sm:p-10 md:p-14">
                 <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">Application received</p>
                 <h2 className="mt-5 font-display text-4xl font-light tracking-[-0.035em] md:text-5xl">Thanks, {form.fullName.split(" ")[0] || "creator"}.</h2>
                 <p className="mt-5 max-w-md text-lg leading-relaxed text-muted-foreground">
@@ -138,7 +138,7 @@ const InfluencerRegister = () => {
                 </p>
               </div>
             ) : (
-              <form onSubmit={submit} noValidate className="rounded-[1.25rem] border border-border bg-background p-7 md:p-10">
+              <form onSubmit={submit} noValidate className="rounded-[1.25rem] border border-border bg-background p-5 sm:p-7 md:p-10">
                 <h2 className="font-display text-3xl font-light tracking-[-0.03em] md:text-4xl">Creator registration</h2>
 
                 <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">About you</p>
@@ -150,7 +150,7 @@ const InfluencerRegister = () => {
                     <input name="email" type="email" value={form.email} onChange={onText} className={fieldClass} autoComplete="email" />
                   </Field>
                   <Field label="Phone / WhatsApp *" error={errors.phone}>
-                    <input name="phone" value={form.phone} onChange={onText} placeholder="+91" className={fieldClass} autoComplete="tel" />
+                    <input name="phone" type="tel" inputMode="tel" value={form.phone} onChange={onText} placeholder="+91" className={fieldClass} autoComplete="tel" />
                   </Field>
                   <Field label="City *" error={errors.city}>
                     <input name="city" value={form.city} onChange={onText} className={fieldClass} autoComplete="address-level2" />
@@ -174,7 +174,7 @@ const InfluencerRegister = () => {
                     <input name="handle" value={form.handle} onChange={onText} placeholder="@yourhandle" className={fieldClass} />
                   </Field>
                   <Field label="Profile link" error={errors.profileUrl}>
-                    <input name="profileUrl" value={form.profileUrl} onChange={onText} placeholder="https://" className={fieldClass} />
+                    <input name="profileUrl" type="url" inputMode="url" value={form.profileUrl} onChange={onText} placeholder="https://" className={fieldClass} />
                   </Field>
                 </div>
                 <div className="mt-5">

@@ -61,7 +61,7 @@ export const VideoLightbox = ({ video, onClose }: { video: Video | null; onClose
     <AnimatePresence>
       {video && (
         <motion.div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0b0c0f]/90 p-4 text-[#f5f3ee] backdrop-blur-xl"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#0b0c0f]/90 p-4 pt-20 text-[#f5f3ee] backdrop-blur-xl md:pt-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -71,7 +71,7 @@ export const VideoLightbox = ({ video, onClose }: { video: Video | null; onClose
           aria-label={`${video.brand}: ${video.title}`}
         >
           <motion.div
-            className="relative flex max-h-full w-full max-w-5xl flex-col items-center gap-8 md:flex-row md:items-center"
+            className="relative my-auto flex w-full max-w-5xl flex-col items-center gap-6 md:flex-row md:items-center md:gap-8"
             initial={{ scale: 0.92, y: 30 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0 }}
@@ -81,7 +81,7 @@ export const VideoLightbox = ({ video, onClose }: { video: Video | null; onClose
             <video
               className={cn(
                 "rounded-2xl border border-white/10 bg-black",
-                video.orientation === "landscape" ? "aspect-video w-full max-w-3xl" : "aspect-[9/16] max-h-[78vh]",
+                video.orientation === "landscape" ? "aspect-video w-full max-w-3xl" : "aspect-[9/16] max-h-[62svh] md:max-h-[78vh]",
               )}
               src={src(video.slug)}
               poster={poster(video.slug)}
@@ -91,14 +91,14 @@ export const VideoLightbox = ({ video, onClose }: { video: Video | null; onClose
             />
             <div className="max-w-md text-center md:text-left">
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/50">{video.niche}</p>
-              <h3 className="mt-3 font-display text-4xl font-light">{video.brand}</h3>
-              <p className="mt-1 text-xl text-white/60">{video.title}</p>
-              <p className="mt-5 leading-relaxed text-muted-foreground">{video.description}</p>
+              <h3 className="mt-3 font-display text-3xl font-light md:text-4xl">{video.brand}</h3>
+              <p className="mt-1 text-lg text-white/60 md:text-xl">{video.title}</p>
+              <p className="mt-4 leading-relaxed text-muted-foreground md:mt-5">{video.description}</p>
             </div>
           </motion.div>
           <button
             onClick={onClose}
-            className="absolute right-5 top-5 rounded-full border border-white/15 p-3 text-white transition hover:border-white/50"
+            className="fixed right-4 top-4 z-10 rounded-full border border-white/15 bg-[#0b0c0f]/60 p-3 text-white transition hover:border-white/50 md:right-5 md:top-5"
             aria-label="Close video"
           >
             <X className="h-5 w-5" />
@@ -144,17 +144,17 @@ const VideoCard = ({ video, onOpen, className }: { video: Video; onOpen: (v: Vid
       <PreviewVideo video={video} className="transition-transform duration-700 group-hover:scale-105" />
       <motion.div className="pointer-events-none absolute inset-0" style={{ background: glare }} />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25" />
-      <div className="absolute left-4 right-4 top-4 flex items-center justify-between gap-2">
-        <span className="truncate rounded-full bg-black/35 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white/80 backdrop-blur">
+      <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2 sm:left-4 sm:right-4 sm:top-4">
+        <span className="truncate rounded-full bg-black/35 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-white/80 backdrop-blur sm:px-2.5 sm:text-[10px] sm:tracking-[0.14em]">
           {video.niche}
         </span>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur transition-all duration-500 group-hover:bg-white group-hover:text-black">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 sm:h-9 sm:w-9 backdrop-blur transition-all duration-500 group-hover:bg-white group-hover:text-black">
           <Play className="ml-0.5 h-4 w-4 fill-current" />
         </span>
       </div>
-      <div className="absolute bottom-0 left-0 right-0 p-5">
-        <p className="font-display text-xl font-normal text-white">{video.brand}</p>
-        <p className="text-sm text-white/65">{video.title}</p>
+      <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5">
+        <p className="font-display text-lg font-normal leading-tight text-white sm:text-xl">{video.brand}</p>
+        <p className="mt-0.5 text-xs leading-snug text-white/65 sm:text-sm">{video.title}</p>
       </div>
     </motion.button>
   );
