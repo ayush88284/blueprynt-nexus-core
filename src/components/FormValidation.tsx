@@ -1,22 +1,31 @@
 import { z } from "zod";
 
+/** Letters in any script, plus spaces, hyphens, apostrophes and dots (O'Brien, Jean-Luc, अनन्या). */
+export const personName = (label: string) =>
+  z.string()
+    .trim()
+    .min(2, `${label} must be at least 2 characters`)
+    .max(100, `${label} must be less than 100 characters`)
+    .regex(/^\p{L}[\p{L}\p{M}\s'’.-]*$/u, `${label} can only contain letters, spaces, hyphens and apostrophes`);
+
+/** Accepts any common formatting, validates the digit count, and stores e.g. "+919920274862". */
+export const phoneNumber = z.string()
+  .trim()
+  .transform((v) => v.replace(/[\s().-]/g, ""))
+  .pipe(z.string().regex(/^\+?\d{10,15}$/, "Please enter a valid phone number (10 to 15 digits)"));
+
 // Contact Form Schema
 export const contactFormSchema = z.object({
-  name: z.string()
-    .min(2, "Name must be at least 2 characters")
-    .max(100, "Name must be less than 100 characters")
-    .regex(/^[a-zA-Z\s]+$/, "Name can only contain letters and spaces"),
+  name: personName("Name"),
   email: z.string()
+    .trim()
     .email("Please enter a valid email address")
     .max(255, "Email must be less than 255 characters")
     .toLowerCase(),
   company: z.string()
     .min(2, "Company name must be at least 2 characters")
     .max(100, "Company name must be less than 100 characters"),
-  phone: z.string()
-    .min(10, "Phone number must be at least 10 digits")
-    .max(15, "Phone number must be less than 15 digits")
-    .regex(/^[0-9+\s()-]+$/, "Please enter a valid phone number"),
+  phone: phoneNumber,
   service: z.string().min(1, "Please select a service"),
   message: z.string()
     .min(10, "Message must be at least 10 characters")
@@ -24,58 +33,47 @@ export const contactFormSchema = z.object({
 });
 
 // Brand Enquiry Schema
+// Only what we need to reply is required; the rest is optional context.
+const optionalText = (label: string) =>
+  z.string().trim().max(2000, `${label} must be less than 2000 characters`);
+
 export const brandEnquirySchema = z.object({
-  // Company Info
-  companyName: z.string()
-    .min(2, "Company name must be at least 2 characters")
-    .max(100, "Company name must be less than 100 characters"),
-  website: z.string()
-    .url("Please enter a valid website URL")
-    .max(255, "Website URL must be less than 255 characters")
-    .optional()
-    .or(z.literal("")),
-  industry: z.string().min(1, "Please select an industry"),
-  companySize: z.string().min(1, "Please select company size"),
-  
-  // Contact Info
-  fullName: z.string()
-    .min(2, "Full name must be at least 2 characters")
-    .max(100, "Full name must be less than 100 characters")
-    .regex(/^[a-zA-Z\s]+$/, "Name can only contain letters and spaces"),
+  // Step 1: You & your company
+  fullName: personName("Full name"),
+  position: z.string().trim().max(100, "Position must be less than 100 characters"),
   email: z.string()
+    .trim()
     .email("Please enter a valid email address")
     .max(255, "Email must be less than 255 characters")
     .toLowerCase(),
-  phone: z.string()
-    .min(10, "Phone number must be at least 10 digits")
-    .max(15, "Phone number must be less than 15 digits")
-    .regex(/^[0-9+\s()-]+$/, "Please enter a valid phone number"),
-  position: z.string()
-    .min(2, "Position must be at least 2 characters")
-    .max(100, "Position must be less than 100 characters"),
-  
-  // Project Details
+  phone: phoneNumber.or(z.literal("")),
+  companyName: z.string()
+    .trim()
+    .min(2, "Company name must be at least 2 characters")
+    .max(100, "Company name must be less than 100 characters"),
+  website: z.string()
+    .trim()
+    .url("Please enter a full website URL, e.g. https://yourbrand.com")
+    .max(255, "Website URL must be less than 255 characters")
+    .or(z.literal("")),
+
+  // Step 2: The project
   services: z.array(z.string()).min(1, "Please select at least one service"),
-  budget: z.string().min(1, "Please select a budget range"),
-  timeline: z.string().min(1, "Please select a timeline"),
-  
-  // Challenges & Goals
-  challenges: z.string()
-    .min(10, "Please describe your challenges (at least 10 characters)")
-    .max(2000, "Challenges description must be less than 2000 characters"),
   goals: z.string()
-    .min(10, "Please describe your goals (at least 10 characters)")
-    .max(2000, "Goals description must be less than 2000 characters"),
-  currentMarketing: z.string()
-    .min(10, "Please describe your current marketing (at least 10 characters)")
-    .max(2000, "Current marketing description must be less than 2000 characters"),
-  
-  // Additional Info
-  additionalInfo: z.string()
-    .max(2000, "Additional information must be less than 2000 characters")
-    .optional(),
-  hearAboutUs: z.string().min(1, "Please let us know how you heard about us"),
+    .trim()
+    .min(10, "Please tell us what you want to achieve (at least 10 characters)")
+    .max(2000, "Goals must be less than 2000 characters"),
+  budget: z.string(),
+  timeline: z.string(),
+
+  // Step 3: Context (all optional)
+  industry: z.string(),
+  companySize: z.string(),
+  challenges: optionalText("Challenges"),
+  currentMarketing: optionalText("Current marketing"),
+  additionalInfo: optionalText("Additional information"),
+  hearAboutUs: z.string(),
 });
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
-export type BrandEnquiryFormData = z.infer<typeof brandEnquirySchema>;
+export type BrandEnquiryFormData = z.input<typeof brandEnquirySchema>;

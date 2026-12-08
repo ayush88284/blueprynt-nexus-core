@@ -9,7 +9,6 @@ const footerLinks = {
     { name: "About", path: "/about" },
     { name: "Services", path: "/services" },
     { name: "Work", path: "/work" },
-    { name: "Blog", path: "/blog" },
   ],
   Collaborate: [
     { name: "Brand Enquiry", path: "/brand-enquiry" },
@@ -22,12 +21,13 @@ const footerLinks = {
   ],
 };
 
+// Add each profile URL to show its icon; entries left empty are hidden.
 const socialLinks = [
-  { icon: Linkedin, href: "#", label: "LinkedIn" },
-  { icon: Instagram, href: "#", label: "Instagram" },
-  { icon: Youtube, href: "#", label: "YouTube" },
-  { icon: Twitter, href: "#", label: "X (Twitter)" },
-];
+  { icon: Linkedin, href: "", label: "LinkedIn" },
+  { icon: Instagram, href: "", label: "Instagram" },
+  { icon: Youtube, href: "", label: "YouTube" },
+  { icon: Twitter, href: "", label: "X (Twitter)" },
+].filter((s) => s.href);
 
 const Footer = () => (
   <footer className="relative overflow-hidden bg-[#0b0c0f] text-[#f5f3ee]">
@@ -57,6 +57,8 @@ const Footer = () => (
             <a
               key={s.label}
               href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label={s.label}
               className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 text-white/60 transition-colors hover:border-white/40 hover:text-white"
             >

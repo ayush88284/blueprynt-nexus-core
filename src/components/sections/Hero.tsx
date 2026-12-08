@@ -1,28 +1,37 @@
 import { useEffect, useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { EASE, SplitText } from "@/components/motion/primitives";
 import PillLink from "@/components/PillLink";
 import { stats, videos } from "@/data/site";
 
-/** Muted looping clip used as hero texture. */
-const WallClip = ({ slug }: { slug: string }) => {
+/**
+ * Muted looping clip used as hero texture. Only `live` tiles load video, and only while the hero
+ * is on screen; the rest (repeats further down each column) show the poster frame.
+ */
+const WallClip = ({ slug, live, playing }: { slug: string; live: boolean; playing: boolean }) => {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
-    ref.current?.play().catch(() => {});
-  }, []);
+    const el = ref.current;
+    if (!el) return;
+    if (playing) el.play().catch(() => {});
+    else el.pause();
+  }, [playing]);
   return (
     <div className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl bg-[#14161d]">
-      <video
-        ref={ref}
-        className="h-full w-full object-cover"
-        src={`/videos/${slug}.mp4`}
-        poster={`/videos/${slug}.jpg`}
-        muted
-        loop
-        playsInline
-        autoPlay
-        preload="metadata"
-      />
+      {live ? (
+        <video
+          ref={ref}
+          className="h-full w-full object-cover"
+          src={`/videos/${slug}.mp4`}
+          poster={`/videos/${slug}.jpg`}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+        />
+      ) : (
+        <img className="h-full w-full object-cover" src={`/videos/${slug}.jpg`} alt="" loading="lazy" />
+      )}
     </div>
   );
 };
@@ -37,6 +46,9 @@ const Hero = () => {
   const textY = useTransform(scrollYProgress, [0, 1], [0, 120]);
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   const headline = stats.find((s) => s.label === "Total impressions");
+  const reduce = useReducedMotion();
+  const inView = useInView(ref);
+  const playing = inView && !reduce;
 
   return (
     <section ref={ref} className="relative flex min-h-[100svh] items-end overflow-hidden bg-[#0b0c0f] pb-16 pt-40 text-[#f5f3ee] md:pb-24">
@@ -48,11 +60,12 @@ const Hero = () => {
               key={c}
               className="flex flex-col gap-4 md:gap-5"
               initial={{ y: c % 2 ? "-6%" : "-26%" }}
-              animate={{ y: c % 2 ? "-26%" : "-6%" }}
+              animate={reduce ? undefined : { y: c % 2 ? "-26%" : "-6%" }}
               transition={{ duration: 28, repeat: Infinity, repeatType: "mirror", ease: "linear" }}
             >
               {column(offset).map((slug, i) => (
-                <WallClip key={`${slug}-${i}`} slug={slug} />
+                // Columns start at offsets 0, 2 and 4, so their first two tiles cover each clip exactly once.
+                <WallClip key={`${slug}-${i}`} slug={slug} live={i < 2 && !reduce} playing={playing} />
               ))}
             </motion.div>
           ))}

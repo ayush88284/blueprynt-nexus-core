@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { z } from "zod";
 import PageHero from "@/components/sections/PageHero";
 import { Reveal } from "@/components/motion/primitives";
-import { Field, fieldClass } from "@/components/FormField";
+import { Chip, Field, fieldClass } from "@/components/FormField";
+import { phoneNumber } from "@/components/FormValidation";
 import { contact } from "@/data/site";
 import { submitCreatorApplication } from "@/lib/leads";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ const nicheOptions = ["Fashion", "Beauty", "Tech", "Finance", "Food", "Travel", 
 const schema = z.object({
   fullName: z.string().trim().min(2, "Please enter your name").max(100),
   email: z.string().trim().email("Please enter a valid email").max(255),
-  phone: z.string().trim().min(10, "Please enter a valid phone number").max(15).regex(/^[0-9+\s()-]+$/, "Please enter a valid phone number"),
+  phone: phoneNumber,
   city: z.string().trim().min(2, "Please enter your city").max(100),
   primaryPlatform: z.string().min(1, "Pick your main platform"),
   handle: z.string().trim().min(2, "Please enter your handle").max(100),
@@ -43,19 +44,6 @@ const perks = [
   { title: "Production support when you need it", body: "AI editing, motion graphics and scripting help from the BLUEPRYNT studio so your content lands harder." },
   { title: "Long-term partnerships", body: "Creators who perform get first call on repeat and always-on programmes." },
 ];
-
-const Chip = ({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className={cn(
-      "rounded-full border px-4 py-2 text-sm transition-colors",
-      active ? "border-foreground bg-foreground text-background" : "border-border text-foreground/75 hover:border-foreground/40",
-    )}
-  >
-    {children}
-  </button>
-);
 
 const InfluencerRegister = () => {
   const [form, setForm] = useState<Form>(empty);

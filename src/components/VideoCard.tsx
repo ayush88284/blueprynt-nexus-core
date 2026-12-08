@@ -1,29 +1,31 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { Play, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { setScrollLocked } from "@/components/motion/SmoothScroll";
 import type { Video } from "@/data/site";
+import { useDialogFocus } from "@/hooks/use-dialog-focus";
 
 const src = (slug: string) => `/videos/${slug}.mp4`;
 const poster = (slug: string) => `/videos/${slug}.jpg`;
 
-/** Muted looping preview that only plays while on screen. */
+/** Muted looping preview that only plays while on screen (poster only for reduced-motion users). */
 const PreviewVideo = ({ video, className }: { video: Video; className?: string }) => {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || reduce) return;
     const io = new IntersectionObserver(
       ([entry]) => (entry.isIntersecting ? el.play().catch(() => {}) : el.pause()),
       { threshold: 0.25 },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [reduce]);
 
   return (
     <div className={cn("absolute inset-0 bg-gradient-to-b", video.tint, className)}>
@@ -46,21 +48,21 @@ const PreviewVideo = ({ video, className }: { video: Video; className?: string }
 };
 
 export const VideoLightbox = ({ video, onClose }: { video: Video | null; onClose: () => void }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useDialogFocus(!!video, [dialogRef], onClose, closeRef);
+
   useEffect(() => {
     if (!video) return;
     setScrollLocked(true);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => {
-      setScrollLocked(false);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [video, onClose]);
+    return () => setScrollLocked(false);
+  }, [video]);
 
   return createPortal(
     <AnimatePresence>
       {video && (
         <motion.div
+          ref={dialogRef}
           className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#0b0c0f]/90 p-4 pt-20 text-[#f5f3ee] backdrop-blur-xl md:pt-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -97,6 +99,7 @@ export const VideoLightbox = ({ video, onClose }: { video: Video | null; onClose
             </div>
           </motion.div>
           <button
+            ref={closeRef}
             onClick={onClose}
             className="fixed right-4 top-4 z-10 rounded-full border border-white/15 bg-[#0b0c0f]/60 p-3 text-white transition hover:border-white/50 md:right-5 md:top-5"
             aria-label="Close video"

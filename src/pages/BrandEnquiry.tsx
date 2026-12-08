@@ -1,657 +1,338 @@
-import { Fragment, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { ArrowRight, ArrowLeft, CheckCircle, Upload, Building, Mail, Phone, Globe, Calendar, DollarSign, Target, FileText } from "lucide-react";
-import { z } from "zod";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { submitBrandEnquiry } from "@/lib/leads";
+import PillLink from "@/components/PillLink";
+import { Chip, Field, fieldClass } from "@/components/FormField";
 import { brandEnquirySchema, type BrandEnquiryFormData } from "@/components/FormValidation";
+import { contact } from "@/data/site";
+import { submitBrandEnquiry } from "@/lib/leads";
+import { cn } from "@/lib/utils";
+
+type FieldKey = keyof BrandEnquiryFormData;
+type Errors = Partial<Record<FieldKey, string>>;
+
+const empty: BrandEnquiryFormData = {
+  fullName: "", position: "", email: "", phone: "", companyName: "", website: "",
+  services: [], goals: "", budget: "", timeline: "",
+  industry: "", companySize: "", challenges: "", currentMarketing: "", additionalInfo: "", hearAboutUs: "",
+};
+
+const steps: { title: string; blurb: string; fields: FieldKey[] }[] = [
+  { title: "You & your company", blurb: "So we know who to reply to.", fields: ["fullName", "position", "email", "phone", "companyName", "website"] },
+  { title: "The project", blurb: "What you need and what success looks like.", fields: ["services", "goals", "budget", "timeline"] },
+  { title: "Context", blurb: "All optional. Skip anything, we'll cover it on the call.", fields: ["industry", "companySize", "challenges", "currentMarketing", "additionalInfo", "hearAboutUs"] },
+];
+
+const serviceOptions = [
+  "AI Video Creation", "Influencer Marketing", "Performance Marketing & Ads", "SEO/AEO",
+  "Websites & Landing Pages", "Automation & AI Agents", "Full Marketing Stack", "Not sure yet",
+];
+const budgetRanges = ["₹50K - ₹2L", "₹2L - ₹5L", "₹5L - ₹10L", "₹10L - ₹25L", "₹25L+", "Not sure yet"];
+const timelines = ["ASAP", "1-2 weeks", "1 month", "2-3 months", "3-6 months", "6+ months", "Not sure yet"];
+const industries = [
+  "E-commerce", "SaaS", "FinTech", "HealthTech", "EdTech", "Real Estate",
+  "Fashion & Beauty", "Food & Beverage", "Travel & Hospitality", "Other",
+];
+const companySizes = ["Startup (1-10)", "Small (11-50)", "Medium (51-200)", "Large (201-1000)", "Enterprise (1000+)"];
+const sources = ["Google Search", "Social Media", "Referral", "LinkedIn", "Event/Conference", "Other"];
+
+const Select = ({ name, value, onChange, options, placeholder }: {
+  name: FieldKey; value: string; onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void; options: string[]; placeholder: string;
+}) => (
+  <select name={name} value={value} onChange={onChange} className={fieldClass}>
+    <option value="">{placeholder}</option>
+    {options.map((o) => (
+      <option key={o} value={o}>{o}</option>
+    ))}
+  </select>
+);
 
 const BrandEnquiry = () => {
-  const [currentStep, setCurrentStep] = useState(1);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [errors, setErrors] = useState<Partial<Record<keyof BrandEnquiryFormData, string>>>({});
-  const [formData, setFormData] = useState<BrandEnquiryFormData>({
-    // Company Info
-    companyName: "",
-    website: "",
-    industry: "",
-    companySize: "",
-    
-    // Contact Info
-    fullName: "",
-    email: "",
-    phone: "",
-    position: "",
-    
-    // Project Details
-    services: [] as string[],
-    budget: "",
-    timeline: "",
-    
-    // Challenges & Goals
-    challenges: "",
-    goals: "",
-    currentMarketing: "",
-    
-    // Additional Info
-    additionalInfo: "",
-    hearAboutUs: "",
-  });
+  const [step, setStep] = useState(0);
+  const [form, setForm] = useState<BrandEnquiryFormData>(empty);
+  const [errors, setErrors] = useState<Errors>({});
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const isLast = step === steps.length - 1;
 
-  const totalSteps = 5;
+  // Move focus to the new step's heading so keyboard and screen reader users land in the right place.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [step]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
+  const onText = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
-  const handleServiceToggle = (service: string) => {
-    setFormData(prev => ({
-      ...prev,
-      services: prev.services.includes(service)
-        ? prev.services.filter(s => s !== service)
-        : [...prev.services, service]
-    }));
-  };
+  const toggleService = (s: string) =>
+    setForm((f) => ({ ...f, services: f.services.includes(s) ? f.services.filter((x) => x !== s) : [...f.services, s] }));
 
-  const [submitting, setSubmitting] = useState(false);
-
-  // Fields validated before leaving each step.
-  const stepFields: Record<number, (keyof BrandEnquiryFormData)[]> = {
-    1: ["companyName", "website", "industry", "companySize"],
-    2: ["fullName", "position", "email", "phone"],
-    3: ["services", "budget", "timeline"],
-    4: ["challenges", "goals", "currentMarketing"],
-    5: ["additionalInfo", "hearAboutUs"],
-  };
-
-  const collectErrors = (fields: (keyof BrandEnquiryFormData)[]) => {
-    const result = brandEnquirySchema.safeParse(formData);
-    const found: Partial<Record<keyof BrandEnquiryFormData, string>> = {};
+  const errorsFor = (fields: FieldKey[]) => {
+    const result = brandEnquirySchema.safeParse(form);
+    const found: Errors = {};
     if (!result.success) {
       result.error.errors.forEach((err) => {
-        const key = err.path[0] as keyof BrandEnquiryFormData;
+        const key = err.path[0] as FieldKey;
         if (fields.includes(key) && !found[key]) found[key] = err.message;
       });
     }
     return found;
   };
 
-  const validateStep = (step: number) => {
-    const found = collectErrors(stepFields[step]);
+  const validate = (i: number) => {
+    const found = errorsFor(steps[i].fields);
     setErrors(found);
     return Object.keys(found).length === 0;
   };
 
-  const handleSubmit = async () => {
+  const next = () => {
+    if (validate(step)) setStep((s) => s + 1);
+  };
+
+  const back = () => {
+    setErrors({});
+    setStep((s) => s - 1);
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isLast) return next();
     // Re-check every step; jump back to the first one with a problem.
-    for (let step = 1; step <= totalSteps; step++) {
-      if (!validateStep(step)) {
-        setCurrentStep(step);
-        return;
-      }
+    for (let i = 0; i < steps.length; i++) {
+      if (!validate(i)) return setStep(i);
     }
-    const d = brandEnquirySchema.parse(formData) as Required<BrandEnquiryFormData>;
-    setSubmitting(true);
+    const d = brandEnquirySchema.parse(form);
+    setSending(true);
     try {
+      // Optional answers are stored as empty strings; the table columns are NOT NULL.
       await submitBrandEnquiry({
-        company_name: d.companyName,
-        website: d.website || null,
-        industry: d.industry,
-        company_size: d.companySize,
         full_name: d.fullName,
+        position: d.position,
         email: d.email,
         phone: d.phone,
-        position: d.position,
+        company_name: d.companyName,
+        website: d.website || null,
         services: d.services,
+        goals: d.goals,
         budget: d.budget,
         timeline: d.timeline,
+        industry: d.industry,
+        company_size: d.companySize,
         challenges: d.challenges,
-        goals: d.goals,
         current_marketing: d.currentMarketing,
         additional_info: d.additionalInfo || null,
         hear_about_us: d.hearAboutUs,
       });
-      setIsSubmitted(true);
+      setDone(true);
       window.scrollTo({ top: 0 });
     } catch {
-      toast.error("Couldn't submit your enquiry", { description: "Please try again, or email us at hello@blueprynt.com." });
+      toast.error("Couldn't submit your enquiry", { description: `Please try again, or email us at ${contact.email}.` });
     } finally {
-      setSubmitting(false);
+      setSending(false);
     }
   };
 
-  const nextStep = () => {
-    if (!validateStep(currentStep)) return;
-    if (currentStep < totalSteps) setCurrentStep(currentStep + 1);
-  };
-
-  const prevStep = () => {
-    if (currentStep > 1) setCurrentStep(currentStep - 1);
-  };
-
-  const services = [
-    "AI Video Creation",
-    "Influencer Marketing",
-    "Performance Marketing & Ads",
-    "SEO/AEO",
-    "Websites & Landing Pages",
-    "Automation & AI Agents",
-    "Full Marketing Stack"
-  ];
-
-  const industries = [
-    "E-commerce", "SaaS", "FinTech", "HealthTech", "EdTech", "Real Estate",
-    "Fashion & Beauty", "Food & Beverage", "Travel & Hospitality", "Other"
-  ];
-
-  const budgetRanges = [
-    "₹50K - ₹2L", "₹2L - ₹5L", "₹5L - ₹10L", "₹10L - ₹25L", "₹25L+"
-  ];
-
-  const timelines = [
-    "ASAP", "1-2 weeks", "1 month", "2-3 months", "3-6 months", "6+ months"
-  ];
-
-  const companySizes = [
-    "Startup (1-10)", "Small (11-50)", "Medium (51-200)", "Large (201-1000)", "Enterprise (1000+)"
-  ];
-
-  if (isSubmitted) {
-    return (
-      <div className="min-h-screen pt-32 bg-background flex items-center justify-center">
-        <div className="container mx-auto px-6">
-          <div className="max-w-2xl mx-auto text-center animate-scale-in">
-            <div className="relative mb-8">
-              <div className="w-24 h-24 bg-gradient-primary rounded-full mx-auto flex items-center justify-center shadow-glow">
-                <CheckCircle className="w-12 h-12 text-primary-foreground" />
-              </div>
-              {/* Floating cubes animation */}
-              <div className="absolute -top-4 -left-4 w-8 h-8 bg-cyan rounded-md animate-float opacity-60" />
-              <div className="absolute -top-2 -right-6 w-6 h-6 bg-primary rounded-md animate-float opacity-40" style={{ animationDelay: "0.5s" }} />
-              <div className="absolute -bottom-2 left-8 w-4 h-4 bg-cyan rounded-sm animate-float opacity-50" style={{ animationDelay: "1s" }} />
-            </div>
-            
-            <h1 className="font-display font-light text-4xl md:text-5xl mb-6 text-foreground">
-              Your BLUEPRYNT is in motion
-            </h1>
-            
-            <p className="font-inter text-xl text-muted-foreground mb-8 leading-relaxed">
-              Thank you for sharing your vision with us! Our team is already reviewing your 
-              requirements and will get back to you within 24 hours with a custom BLUEPRYNT.
-            </p>
-            
-            <div className="bg-card border border-border rounded-xl p-6 mb-8">
-              <h3 className="font-display font-normal text-lg text-foreground mb-4">
-                What happens next?
-              </h3>
-              <div className="space-y-3 text-left">
-                <div className="flex items-center">
-                  <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3">
-                    <span className="text-xs font-bold text-primary-foreground">1</span>
-                  </div>
-                  <span className="font-inter text-muted-foreground">Strategy session within 24 hours</span>
-                </div>
-                <div className="flex items-center">
-                  <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3">
-                    <span className="text-xs font-bold text-primary-foreground">2</span>
-                  </div>
-                  <span className="font-inter text-muted-foreground">Custom BLUEPRYNT presentation</span>
-                </div>
-                <div className="flex items-center">
-                  <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3">
-                    <span className="text-xs font-bold text-primary-foreground">3</span>
-                  </div>
-                  <span className="font-inter text-muted-foreground">Project kickoff & timeline</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button variant="hero" asChild>
-                <a href="/">Back to Home</a>
-              </Button>
-              
-              <Button variant="outline" asChild>
-                <a href="/work">View Our Work</a>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const errorList = Object.values(errors);
 
   return (
-    <div className="min-h-screen pt-28 md:pt-32 bg-background relative overflow-hidden">
-      {/* Header */}
-      <section className="relative py-8">
-        <div className="container mx-auto px-6">
-          <div className="max-w-3xl mx-auto text-center">
-            <h1 className="font-display font-light tracking-[-0.045em] text-[clamp(2.5rem,11vw,3rem)] leading-[1.02] md:text-7xl mb-4 text-foreground">
-              Start your BLUEPRYNT
-            </h1>
-            <p className="font-inter text-lg text-muted-foreground mb-6">
-              Tell us about your vision, and we'll craft a custom strategy to bring it to life.
-            </p>
-            
-            {/* Progress bar: connectors flex so all five steps fit on a 320px screen. */}
-            <div className="mx-auto mb-6 flex w-full max-w-md items-center">
-              {Array.from({ length: totalSteps }, (_, i) => (
-                <Fragment key={i}>
-                  <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center transition-all duration-300 ${
-                    i + 1 <= currentStep
-                      ? "bg-primary text-primary-foreground shadow-glow"
-                      : "bg-muted text-muted-foreground"
-                  }`}>
-                    {i + 1 <= currentStep ? (
-                      <CheckCircle className="w-4 h-4" />
-                    ) : (
-                      <span className="text-xs font-bold">{i + 1}</span>
-                    )}
-                  </div>
-                  {i < totalSteps - 1 && (
-                    <div className={`h-0.5 flex-1 mx-1.5 sm:mx-2 transition-all duration-300 ${
-                      i + 1 < currentStep ? "bg-primary" : "bg-muted"
-                    }`} />
-                  )}
-                </Fragment>
-              ))}
-            </div>
-
-            <p className="font-inter text-sm text-muted-foreground">
-              Step {currentStep} of {totalSteps}
-            </p>
-          </div>
+    <main>
+      {/* Compact header so the first field sits in the initial viewport. */}
+      <section className="paint paint-ink relative overflow-hidden pb-12 pt-36 text-[#f5f3ee] md:pb-14 md:pt-40">
+        <div className="container relative z-10 mx-auto px-6">
+          <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-white/55">Brand enquiry</p>
+          <h1 className="max-w-4xl font-display text-[clamp(2.5rem,6vw,4.75rem)] font-light leading-[0.98] tracking-[-0.05em]">
+            Start your BLUEPRYNT
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">
+            Three short steps. A strategist replies within one business day.
+          </p>
         </div>
       </section>
 
-      {/* Form Content */}
-      <section className="py-8 md:py-12">
+      <section className="theme-light py-10 md:py-16">
         <div className="container mx-auto px-6">
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-card border border-border rounded-xl p-5 sm:p-8">
-              {/* Step 1: Company Information */}
-              {currentStep === 1 && (
-                <div className="space-y-6 animate-fade-in">
-                  <div className="text-center mb-8">
-                    <Building className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h2 className="font-display font-light text-2xl text-foreground mb-2">
-                      Company Information
-                    </h2>
-                    <p className="font-inter text-muted-foreground">
-                      Tell us about your business and what you do.
-                    </p>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="companyName">Company Name *</Label>
-                    <Input
-                      id="companyName"
-                      name="companyName"
-                      value={formData.companyName}
-                      onChange={handleInputChange}
-                      placeholder="Your company name"
-                      className="mt-1"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="website">Website</Label>
-                    <Input
-                      id="website"
-                      name="website"
-                      value={formData.website}
-                      onChange={handleInputChange}
-                      placeholder="https://yourwebsite.com"
-                      className="mt-1"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="industry">Industry *</Label>
-                    <select
-                      id="industry"
-                      name="industry"
-                      value={formData.industry}
-                      onChange={handleInputChange}
-                      className="mt-1 w-full px-3 py-2 bg-input border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring font-inter text-foreground"
-                      required
-                    >
-                      <option value="">Select your industry</option>
-                      {industries.map((industry) => (
-                        <option key={industry} value={industry}>{industry}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="companySize">Company Size</Label>
-                    <select
-                      id="companySize"
-                      name="companySize"
-                      value={formData.companySize}
-                      onChange={handleInputChange}
-                      className="mt-1 w-full px-3 py-2 bg-input border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring font-inter text-foreground"
-                    >
-                      <option value="">Select company size</option>
-                      {companySizes.map((size) => (
-                        <option key={size} value={size}>{size}</option>
-                      ))}
-                    </select>
-                  </div>
+          <div className="mx-auto max-w-3xl">
+            {done ? (
+              <div className="rounded-[1.25rem] border border-border bg-background p-7 sm:p-10 md:p-14">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">Enquiry received</p>
+                <h2 className="mt-5 font-display text-4xl font-light tracking-[-0.035em] md:text-5xl">
+                  Thanks, {form.fullName.trim().split(" ")[0]}.
+                </h2>
+                <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+                  Your BLUEPRYNT is in motion. A strategist will reply to {form.email.trim()} within one business day to set up a
+                  call. Have a brief or deck? Just attach it to your reply.
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <PillLink to="/work">See the work</PillLink>
+                  <PillLink to="/" variant="ghost">Back to home</PillLink>
                 </div>
-              )}
-
-              {/* Step 2: Contact Information */}
-              {currentStep === 2 && (
-                <div className="space-y-6 animate-fade-in">
-                  <div className="text-center mb-8">
-                    <Mail className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h2 className="font-display font-light text-2xl text-foreground mb-2">
-                      Contact Information
-                    </h2>
-                    <p className="font-inter text-muted-foreground">
-                      How can we reach you to discuss your project?
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <Label htmlFor="fullName">Full Name *</Label>
-                      <Input
-                        id="fullName"
-                        name="fullName"
-                        value={formData.fullName}
-                        onChange={handleInputChange}
-                        placeholder="Your full name"
-                        className="mt-1"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="position">Position</Label>
-                      <Input
-                        id="position"
-                        name="position"
-                        value={formData.position}
-                        onChange={handleInputChange}
-                        placeholder="Your role/title"
-                        className="mt-1"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="email">Email Address *</Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      placeholder="your@email.com"
-                      className="mt-1"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      placeholder="+91 98765 43210"
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Step 3: Services & Budget */}
-              {currentStep === 3 && (
-                <div className="space-y-6 animate-fade-in">
-                  <div className="text-center mb-8">
-                    <Target className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h2 className="font-display font-light text-2xl text-foreground mb-2">
-                      Services & Investment
-                    </h2>
-                    <p className="font-inter text-muted-foreground">
-                      What services are you interested in and what's your budget?
-                    </p>
-                  </div>
-
-                  <div>
-                    <Label>Services Interested In *</Label>
-                    <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      {services.map((service) => (
-                        <button
-                          key={service}
-                          type="button"
-                          onClick={() => handleServiceToggle(service)}
-                          className={`p-3 rounded-lg border text-left transition-all duration-300 ${
-                            formData.services.includes(service)
-                              ? "border-primary bg-primary/10 text-primary"
-                              : "border-border hover:border-border-bright text-foreground"
-                          }`}
-                        >
-                          <span className="font-inter text-sm">{service}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="budget">Budget Range</Label>
-                    <select
-                      id="budget"
-                      name="budget"
-                      value={formData.budget}
-                      onChange={handleInputChange}
-                      className="mt-1 w-full px-3 py-2 bg-input border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring font-inter text-foreground"
-                    >
-                      <option value="">Select budget range</option>
-                      {budgetRanges.map((range) => (
-                        <option key={range} value={range}>{range}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="timeline">Project Timeline</Label>
-                    <select
-                      id="timeline"
-                      name="timeline"
-                      value={formData.timeline}
-                      onChange={handleInputChange}
-                      className="mt-1 w-full px-3 py-2 bg-input border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring font-inter text-foreground"
-                    >
-                      <option value="">Select timeline</option>
-                      {timelines.map((timeline) => (
-                        <option key={timeline} value={timeline}>{timeline}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 4: Challenges & Goals */}
-              {currentStep === 4 && (
-                <div className="space-y-6 animate-fade-in">
-                  <div className="text-center mb-8">
-                    <Target className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h2 className="font-display font-light text-2xl text-foreground mb-2">
-                      Challenges & Goals
-                    </h2>
-                    <p className="font-inter text-muted-foreground">
-                      Help us understand your current situation and objectives.
-                    </p>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="challenges">What are your main marketing challenges? *</Label>
-                    <Textarea
-                      id="challenges"
-                      name="challenges"
-                      value={formData.challenges}
-                      onChange={handleInputChange}
-                      placeholder="Describe the key challenges you're facing with your current marketing efforts..."
-                      rows={4}
-                      className="mt-1"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="goals">What are your primary goals? *</Label>
-                    <Textarea
-                      id="goals"
-                      name="goals"
-                      value={formData.goals}
-                      onChange={handleInputChange}
-                      placeholder="What do you want to achieve? (e.g., increase sales, improve brand awareness, generate leads...)"
-                      rows={4}
-                      className="mt-1"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="currentMarketing">Current Marketing Efforts</Label>
-                    <Textarea
-                      id="currentMarketing"
-                      name="currentMarketing"
-                      value={formData.currentMarketing}
-                      onChange={handleInputChange}
-                      placeholder="Tell us about your current marketing activities, tools, and team..."
-                      rows={3}
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Step 5: Additional Information */}
-              {currentStep === 5 && (
-                <div className="space-y-6 animate-fade-in">
-                  <div className="text-center mb-8">
-                    <FileText className="w-12 h-12 text-primary mx-auto mb-4" />
-                    <h2 className="font-display font-light text-2xl text-foreground mb-2">
-                      Final Details
-                    </h2>
-                    <p className="font-inter text-muted-foreground">
-                      Any additional information that would help us understand your needs better.
-                    </p>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="additionalInfo">Additional Information</Label>
-                    <Textarea
-                      id="additionalInfo"
-                      name="additionalInfo"
-                      value={formData.additionalInfo}
-                      onChange={handleInputChange}
-                      placeholder="Anything else you'd like us to know about your project, expectations, or requirements..."
-                      rows={4}
-                      className="mt-1"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="hearAboutUs">How did you hear about us?</Label>
-                    <select
-                      id="hearAboutUs"
-                      name="hearAboutUs"
-                      value={formData.hearAboutUs}
-                      onChange={handleInputChange}
-                      className="mt-1 w-full px-3 py-2 bg-input border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring font-inter text-foreground"
-                    >
-                      <option value="">Select an option</option>
-                      <option value="google">Google Search</option>
-                      <option value="social">Social Media</option>
-                      <option value="referral">Referral</option>
-                      <option value="linkedin">LinkedIn</option>
-                      <option value="blog">Blog/Content</option>
-                      <option value="event">Event/Conference</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </div>
-
-                  {/* File Upload */}
-                  <div>
-                    <Label>Upload Files (Optional)</Label>
-                    <div className="mt-1 border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-border-bright transition-colors">
-                      <Upload className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                      <p className="font-inter text-sm text-muted-foreground mb-1">
-                        Upload any relevant documents, briefs, or materials
-                      </p>
-                      <p className="font-inter text-xs text-muted-foreground">
-                        PDF, DOC, PPT files up to 10MB
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {Object.keys(errors).length > 0 && (
-                <div role="alert" className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
-                  <p className="font-medium text-red-200">Please check these fields:</p>
-                  <ul className="mt-2 list-disc space-y-1 pl-5">
-                    {Object.values(errors).map((msg) => (
-                      <li key={String(msg)}>{String(msg)}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Navigation Buttons */}
-              <div className="flex justify-between gap-3 mt-8 pt-6 border-t border-border">
-                <Button
-                  variant="outline"
-                  onClick={prevStep}
-                  disabled={currentStep === 1}
-                  className="flex flex-1 items-center sm:flex-none"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Previous
-                </Button>
-
-                {currentStep === totalSteps ? (
-                  <Button
-                    variant="hero"
-                    onClick={handleSubmit}
-                    disabled={submitting}
-                    className="flex flex-1 items-center sm:flex-none"
-                  >
-                    {submitting ? "Submitting…" : "Submit enquiry"}
-                    <CheckCircle className="w-4 h-4 ml-2" />
-                  </Button>
-                ) : (
-                  <Button
-                    variant="default"
-                    onClick={nextStep}
-                    className="flex flex-1 items-center sm:flex-none"
-                  >
-                    Next Step
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                )}
               </div>
-            </div>
+            ) : (
+              <form onSubmit={submit} noValidate className="rounded-[1.25rem] border border-border bg-background p-5 sm:p-7 md:p-10">
+                {/* Progress */}
+                <ol className="flex items-center gap-2" aria-label="Progress">
+                  {steps.map((s, i) => (
+                    <Fragment key={s.title}>
+                      <li
+                        className={cn(
+                          "flex shrink-0 items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em]",
+                          i <= step ? "text-foreground" : "text-muted-foreground",
+                        )}
+                        aria-current={i === step ? "step" : undefined}
+                      >
+                        <span
+                          className={cn(
+                            "flex h-6 w-6 items-center justify-center rounded-full border text-[10px]",
+                            i <= step ? "border-foreground bg-foreground text-background" : "border-border",
+                          )}
+                        >
+                          {i + 1}
+                        </span>
+                        <span className={cn(i !== step && "hidden sm:inline")}>{s.title}</span>
+                      </li>
+                      {i < steps.length - 1 && <li aria-hidden className={cn("h-px flex-1", i < step ? "bg-foreground" : "bg-border")} />}
+                    </Fragment>
+                  ))}
+                </ol>
+
+                <h2 ref={headingRef} tabIndex={-1} className="mt-8 font-display text-3xl font-light tracking-[-0.03em] outline-none md:text-4xl">
+                  {steps[step].title}
+                </h2>
+                <p className="mt-2 text-muted-foreground">
+                  {steps[step].blurb}
+                  {step < 2 && <span className="text-foreground/60"> Fields marked * are required.</span>}
+                </p>
+
+                {step === 0 && (
+                  <div className="mt-8 grid gap-5 md:grid-cols-2">
+                    <Field label="Full name *" error={errors.fullName}>
+                      <input name="fullName" value={form.fullName} onChange={onText} className={fieldClass} autoComplete="name" required aria-invalid={!!errors.fullName} />
+                    </Field>
+                    <Field label="Role" error={errors.position}>
+                      <input name="position" value={form.position} onChange={onText} placeholder="e.g. Head of Marketing" className={fieldClass} autoComplete="organization-title" />
+                    </Field>
+                    <Field label="Work email *" error={errors.email}>
+                      <input name="email" type="email" value={form.email} onChange={onText} className={fieldClass} autoComplete="email" required aria-invalid={!!errors.email} />
+                    </Field>
+                    <Field label="Phone / WhatsApp" error={errors.phone}>
+                      <input name="phone" type="tel" inputMode="tel" value={form.phone} onChange={onText} placeholder="+91 98765 43210" className={fieldClass} autoComplete="tel" aria-invalid={!!errors.phone} />
+                    </Field>
+                    <Field label="Company *" error={errors.companyName}>
+                      <input name="companyName" value={form.companyName} onChange={onText} className={fieldClass} autoComplete="organization" required aria-invalid={!!errors.companyName} />
+                    </Field>
+                    <Field label="Website" error={errors.website}>
+                      <input name="website" type="url" inputMode="url" value={form.website} onChange={onText} placeholder="https://" className={fieldClass} autoComplete="url" aria-invalid={!!errors.website} />
+                    </Field>
+                  </div>
+                )}
+
+                {step === 1 && (
+                  <div className="mt-8 space-y-6">
+                    <div role="group" aria-labelledby="services-label">
+                      <p id="services-label" className="mb-3 text-sm text-foreground/75">Services * (pick all that fit)</p>
+                      <div className="flex flex-wrap gap-2">
+                        {serviceOptions.map((s) => (
+                          <Chip key={s} active={form.services.includes(s)} onClick={() => toggleService(s)}>
+                            {s}
+                          </Chip>
+                        ))}
+                      </div>
+                      {errors.services && <span className="mt-1.5 block text-sm text-red-600">{errors.services}</span>}
+                    </div>
+                    <Field label="What do you want to achieve? *" error={errors.goals}>
+                      <textarea
+                        name="goals"
+                        rows={4}
+                        value={form.goals}
+                        onChange={onText}
+                        placeholder="e.g. Launch a new product line, lower our CAC, get 50 creator videos a month…"
+                        className={cn(fieldClass, "resize-none")}
+                        required
+                        aria-invalid={!!errors.goals}
+                      />
+                    </Field>
+                    <div className="grid gap-5 md:grid-cols-2">
+                      <Field label="Budget">
+                        <Select name="budget" value={form.budget} onChange={onText} options={budgetRanges} placeholder="Select a range" />
+                      </Field>
+                      <Field label="Timeline">
+                        <Select name="timeline" value={form.timeline} onChange={onText} options={timelines} placeholder="Select a timeline" />
+                      </Field>
+                    </div>
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className="mt-8 space-y-5">
+                    <div className="grid gap-5 md:grid-cols-2">
+                      <Field label="Industry">
+                        <Select name="industry" value={form.industry} onChange={onText} options={industries} placeholder="Select your industry" />
+                      </Field>
+                      <Field label="Company size">
+                        <Select name="companySize" value={form.companySize} onChange={onText} options={companySizes} placeholder="Select company size" />
+                      </Field>
+                    </div>
+                    <Field label="Biggest marketing challenge right now" error={errors.challenges}>
+                      <textarea name="challenges" rows={3} value={form.challenges} onChange={onText} className={cn(fieldClass, "resize-none")} />
+                    </Field>
+                    <Field label="What are you doing today?" error={errors.currentMarketing}>
+                      <textarea name="currentMarketing" rows={3} value={form.currentMarketing} onChange={onText} placeholder="Channels, tools, agencies, in-house team…" className={cn(fieldClass, "resize-none")} />
+                    </Field>
+                    <Field label="Anything else?" error={errors.additionalInfo}>
+                      <textarea name="additionalInfo" rows={3} value={form.additionalInfo} onChange={onText} className={cn(fieldClass, "resize-none")} />
+                    </Field>
+                    <Field label="How did you hear about us?">
+                      <Select name="hearAboutUs" value={form.hearAboutUs} onChange={onText} options={sources} placeholder="Select an option" />
+                    </Field>
+                    <p className="text-sm text-muted-foreground">Have a brief or deck? Attach it when you reply to our email.</p>
+                  </div>
+                )}
+
+                {errorList.length > 1 && (
+                  <div role="alert" className="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-700">
+                    Please check the {errorList.length} highlighted fields.
+                  </div>
+                )}
+
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
+                  {step > 0 ? (
+                    <button type="button" onClick={back} className="inline-flex items-center gap-2 text-sm text-foreground/70 transition-colors hover:text-foreground">
+                      <ArrowLeft className="h-4 w-4" /> Back
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-60"
+                  >
+                    {sending ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" /> Sending…
+                      </>
+                    ) : isLast ? (
+                      <>
+                        Submit enquiry <ArrowRight className="h-4 w-4" />
+                      </>
+                    ) : (
+                      <>
+                        Continue <ArrowRight className="h-4 w-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 };
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
@@ -7,19 +7,22 @@ import { cn } from "@/lib/utils";
 import { EASE } from "@/components/motion/primitives";
 import { setScrollLocked } from "@/components/motion/SmoothScroll";
 import { announcement } from "@/data/site";
+import { useDialogFocus } from "@/hooks/use-dialog-focus";
 
 const navItems = [
   { name: "Services", path: "/services" },
   { name: "Work", path: "/work" },
   { name: "About", path: "/about" },
   { name: "Creators", path: "/influencer-register" },
-  { name: "Blog", path: "/blog" },
 ];
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(isOpen, [toggleRef, menuRef], () => setIsOpen(false));
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -96,10 +99,12 @@ const Navigation = () => {
             </div>
 
             <button
+              ref={toggleRef}
               className="relative z-[70] flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white lg:hidden"
               onClick={() => setIsOpen(!isOpen)}
               aria-label={isOpen ? "Close menu" : "Open menu"}
               aria-expanded={isOpen}
+              aria-controls="mobile-menu"
             >
               {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -110,6 +115,11 @@ const Navigation = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            ref={menuRef}
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
             className="fixed inset-0 z-[45] flex flex-col overflow-y-auto bg-[#0b0c0f] px-6 pb-10 pt-28 sm:px-8 lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

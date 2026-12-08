@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import SmoothScroll from "./components/motion/SmoothScroll";
 import Navigation from "./components/Navigation";
 import Footer from "./components/Footer";
@@ -10,7 +10,6 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import Services from "./pages/Services";
 import Work from "./pages/Work";
-import Blog from "./pages/Blog";
 import Contact from "./pages/Contact";
 import BrandEnquiry from "./pages/BrandEnquiry";
 import InfluencerRegister from "./pages/InfluencerRegister";
@@ -34,7 +33,8 @@ const App = () => (
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<Services />} />
             <Route path="/work" element={<Work />} />
-            <Route path="/blog" element={<Blog />} />
+            {/* Blog is hidden until real articles are ready; src/pages/Blog.tsx is kept for later. */}
+            <Route path="/blog" element={<Navigate to="/" replace />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/brand-enquiry" element={<BrandEnquiry />} />
             <Route path="/influencer-register" element={<InfluencerRegister />} />

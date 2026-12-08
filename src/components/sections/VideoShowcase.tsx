@@ -34,7 +34,7 @@ const VideoShowcase = () => {
   return (
     <section className="relative">
       {/* Desktop: pinned horizontal scroll */}
-      <div ref={ref} className="relative hidden h-[320vh] lg:block">
+      <div ref={ref} className="relative hidden h-[220vh] lg:block">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
 
           <motion.div style={{ x }} className="relative flex items-center gap-8 pl-[max(1.5rem,calc((100vw-1400px)/2+1.5rem))]">
